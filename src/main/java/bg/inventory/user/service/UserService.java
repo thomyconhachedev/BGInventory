@@ -31,7 +31,7 @@ public class UserService {
                 .email(request.getEmail())
                 .nombre(request.getNombre())
                 .apellido(request.getApellido())
-                .role(Role.USER)
+                .role(Role.BODEGUERO)
                 .build();
         Users usersaved = userRepository.save(user);
         return UserResponse.builder()
