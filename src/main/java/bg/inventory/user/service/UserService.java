@@ -37,7 +37,7 @@ public class UserService {
         return UserResponse.builder()
                 .id(usersaved.getId())
                 .username(usersaved.getUsername())
-                .email(usersaved.getUsername())
+                .email(usersaved.getEmail())
                 .nombre(usersaved.getNombre())
                 .apellido(usersaved.getApellido())
                 .role(usersaved.getRole())
@@ -45,7 +45,7 @@ public class UserService {
     }
 
     public UserResponse getById(Long id){
-        Users user = userRepository.findById(id).orElseThrow();
+        Users user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("No existe usuario con este ID"));
 
         return UserResponse.builder()
                 .id(user.getId())

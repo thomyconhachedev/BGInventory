@@ -6,6 +6,7 @@ import bg.inventory.user.dto.request.UpdateUserRequest;
 import bg.inventory.user.dto.response.RoleResponse;
 import bg.inventory.user.dto.response.UserResponse;
 import bg.inventory.user.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,19 +33,19 @@ public class UserController{
 
     //POST MAPPING 's
     @PostMapping()
-    public ResponseEntity<UserResponse> createUser(@RequestBody CreateUserRequest request){
+    public ResponseEntity<UserResponse> createUser(@RequestBody @Valid CreateUserRequest request){
         return ResponseEntity.ok(userService.createUser(request));
     }
 
 
     //PATCH MAPPING's
     @PatchMapping("/{id}")
-    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request){
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @RequestBody @Valid UpdateUserRequest request){
         return ResponseEntity.ok(userService.updateUser(id, request));
     }
 
     @PatchMapping("/changeRole/{id}")
-    public ResponseEntity<RoleResponse> changeRole(@PathVariable Long id, @RequestBody ChangeRoleRequest request){
+    public ResponseEntity<RoleResponse> changeRole(@PathVariable Long id, @RequestBody @Valid ChangeRoleRequest request){
         return ResponseEntity.ok(userService.changeRole(id, request));
     }
 

@@ -9,6 +9,4 @@ import java.util.List;
 
 @Repository
 public interface IUserRepository extends JpaRepository<Users, Long> {
-    Users getUsersById(Long id);
-
 }
