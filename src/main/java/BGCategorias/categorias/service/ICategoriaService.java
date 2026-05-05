@@ -1,0 +1,13 @@
+package BGCategorias.categorias.service;
+
+import BGCategorias.categorias.model.Categoria;
+
+import java.util.List;
+
+public interface ICategoriaService {
+    List<Categoria> listarTodas();
+    Categoria buscarPorId(Long id);
+    Categoria crear (Categoria categoria);
+    Categoria actualizar(Long id, Categoria categoria);
+    void eliminar(Long id);
+}
