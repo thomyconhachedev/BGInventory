@@ -43,7 +43,7 @@ public class UserController{
 
 
     //PATCH MAPPING's
-    @PatchMapping("/{id}")
+    @PatchMapping("/update/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @RequestBody @Valid UpdateUserRequest request){
         return ResponseEntity.ok(userService.updateUser(id, request));
     }
