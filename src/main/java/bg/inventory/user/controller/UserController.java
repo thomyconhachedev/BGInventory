@@ -30,6 +30,10 @@ public class UserController{
     public ResponseEntity<UserResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.getById(id));
     }
+    @GetMapping("/findByEmail/{email}")
+    public ResponseEntity<UserResponse> getByEmail(@PathVariable String email){
+        return ResponseEntity.ok(userService.getByEmail(email));
+    }
 
     //POST MAPPING 's
     @PostMapping()

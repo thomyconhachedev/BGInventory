@@ -70,6 +70,17 @@ public class UserService {
                         .build())
                 .collect(Collectors.toList());
     }
+    public UserResponse getByEmail(String email){
+        Users user = userRepository.findUsersByEmail(email).orElseThrow(() -> new RuntimeException("Email no encontrado."));
+        return UserResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .nombre(user.getNombre())
+                .apellido(user.getApellido())
+                .role(user.getRole())
+                .build();
+    }
     public UserResponse updateUser(Long id, UpdateUserRequest request){
         Users user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado."));
