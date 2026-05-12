@@ -1,0 +1,74 @@
+package BGInventory.Categoria.controller;
+
+import BGInventory.Categoria.dto.CategoriaRequestDTO;
+import BGInventory.Categoria.dto.CategoriaResponseDTO;
+import BGInventory.Categoria.service.CategoriaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/categorias")
+@RequiredArgsConstructor
+public class CategoriaController {
+
+    private final CategoriaService categoriaService;
+
+    @GetMapping
+    public ResponseEntity<List<CategoriaResponseDTO>> findAll(){
+        log.info("GET /api/categorias");
+        return ResponseEntity.ok().body(categoriaService.findAll());
+    }
+
+
+    @GetMapping("/raices")
+    public ResponseEntity<List<CategoriaResponseDTO>> findAllRaices(){
+        log.info("GET /api/categorias/raices");
+        return ResponseEntity.ok(categoriaService.obtenerRaices());
+    }
+
+    @GetMapping("/padre/{padreId}")
+    public ResponseEntity<List<CategoriaResponseDTO>> findAllPadre(@PathVariable Long padreId){
+        log.info("GET /api/categorias/padre/{}", padreId);
+        return ResponseEntity.ok(categoriaService.obtenerPorPadre(padreId));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CategoriaResponseDTO> findById(@PathVariable Long id){
+        log.info("GET /api/categorias/{}", id);
+        return ResponseEntity.ok(categoriaService.buscarPorId(id));
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<CategoriaResponseDTO>> findByName(@RequestParam String nombre){
+        log.info("GET /api/categorias/buscar/{}", nombre);
+        return ResponseEntity.ok(categoriaService.buscarPorNombre(nombre));
+    }
+
+    @PostMapping
+    public ResponseEntity<CategoriaResponseDTO> create(@RequestBody CategoriaRequestDTO dto){
+        log.info("POST /api/categorias - nombre: {}", dto.getNombre());
+        return ResponseEntity.status(201).body(categoriaService.save(dto));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CategoriaResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDTO dto){
+        log.info("PUT /api/categorias/{}", id);
+        return ResponseEntity.ok(categoriaService.actualizar(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        log.info("DELETE /api/categorias/{}", id);
+        if (!categoriaService.eliminar(id)){
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+}
