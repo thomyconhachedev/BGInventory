@@ -1,0 +1,78 @@
+package BGInventory.Transferencia.controller;
+
+
+import BGInventory.Transferencia.dto.TransferenciaRequestDTO;
+import BGInventory.Transferencia.dto.TransferenciaResponseDTO;
+import BGInventory.Transferencia.model.EstadoTransferencia;
+import BGInventory.Transferencia.service.TransferenciaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/transferencias")
+@RequiredArgsConstructor
+public class TransferenciaController {
+
+    private final TransferenciaService transferenciaService;
+
+    @GetMapping
+    public ResponseEntity<List<TransferenciaResponseDTO>> obtenerTodas() {
+        log.info("GET /api/transferencias");
+        return ResponseEntity.ok(transferenciaService.obtenerTodas());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TransferenciaResponseDTO> obtenerPorId(@PathVariable Long id) {
+        log.info("GET /api/transferencias/{}", id);
+        return ResponseEntity.ok(transferenciaService.obtenerPorId(id));
+    }
+
+    @GetMapping("/estado/{estado}")
+    public ResponseEntity<List<TransferenciaResponseDTO>> obtenerPorEstado(@PathVariable EstadoTransferencia estado) {
+        log.info("GET /api/transferencias/estado/{}", estado);
+        return ResponseEntity.ok(transferenciaService.obtenerPorEstado(estado));
+    }
+
+    @GetMapping("/producto/{productoId}")
+    public ResponseEntity<List<TransferenciaResponseDTO>> obtenerPorProducto(@PathVariable Long productoId) {
+        log.info("GET /api/transferencias/producto/{}", productoId);
+        return ResponseEntity.ok(transferenciaService.obtenerPorProducto(productoId));
+    }
+
+    @GetMapping("/bodega-origen/{bodegaId}")
+    public ResponseEntity<List<TransferenciaResponseDTO>> obtenerPorBodegaOrigen(@PathVariable Long bodegaId) {
+        log.info("GET /api/transferencias/bodega-origen/{}", bodegaId);
+        return ResponseEntity.ok(transferenciaService.obtenerPorBodegaOrigen(bodegaId));
+    }
+
+    @GetMapping("/bodega-destino/{bodegaId}")
+    public ResponseEntity<List<TransferenciaResponseDTO>> obtenerPorBodegaDestino(@PathVariable Long bodegaId) {
+        log.info("GET /api/transferencias/bodega-destino/{}", bodegaId);
+        return ResponseEntity.ok(transferenciaService.obtenerPorBodegaDestino(bodegaId));
+    }
+
+    @PostMapping
+    public ResponseEntity<TransferenciaResponseDTO> crear (@Valid @RequestBody TransferenciaRequestDTO dto) {
+        log.info("POST /api/transferencias - producto: {}, origen: {}, destino: {}", dto.getProductoId(), dto.getBodegaOrigenId(), dto.getBodegaDestinoId());
+        return ResponseEntity.status(201).body(transferenciaService.crear(dto));
+    }
+
+
+    @PatchMapping("/{id}/completar")
+    public ResponseEntity<TransferenciaResponseDTO> completar(@PathVariable Long id){
+        log.info("PATCH /api/transferencias/{}/completar", id);
+        return ResponseEntity.ok(transferenciaService.completar(id));
+    }
+
+    @PatchMapping("/{id}/cancelar")
+    public ResponseEntity<TransferenciaResponseDTO> cancelar(@PathVariable Long id){
+        log.info("Patch /api/transferencias/{}/cancelar", id);
+        return ResponseEntity.ok(transferenciaService.cancelar(id));
+    }
+}
