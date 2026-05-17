@@ -10,6 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class ReporteConsolidadoResponse {
-
+    private Long idProd;
+    private Long idBod;
+    private Long stockActual;
+    private Integer totalEntradas;
+    private Integer cantidadMovEntradas;
+    private Integer totalSalidas;
+    private Integer cantidadMovSalidas;
 
 }

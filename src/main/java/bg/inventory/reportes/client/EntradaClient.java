@@ -22,7 +22,7 @@ public class EntradaClient {
     }
     public List<ReporteEntradaResponse> reporteEntrada(){
         return restClient.get()
-                .uri("/api/v1/stock/allStock")
+                .uri("/api/v1/entrada/entradas")
                 .header("X-Internal-Key", apiKey)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<ReporteEntradaResponse>>() {});

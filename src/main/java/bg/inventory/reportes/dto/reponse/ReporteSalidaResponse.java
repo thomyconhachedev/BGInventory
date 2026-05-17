@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 public class ReporteSalidaResponse {
 
     private Long idSalida;
-    private String fechaEntrada;
-    private Integer cantidad;
+    private String fechaSalida;
+    private Integer cantidadSalida;
     private Long idProd;
     private Long idBod;
     private Long idProv;

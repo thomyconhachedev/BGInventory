@@ -13,7 +13,7 @@ public class ReporteEntradaResponse {
 
     private Long idEntrada;
     private String fechaEntrada;
-    private Integer cantidad;
+    private Integer cantidadEntrada;
     private Long idProd;
     private Long idBod;
     private Long idProv;
