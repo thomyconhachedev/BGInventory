@@ -24,10 +24,15 @@ public class StockController {
     public ResponseEntity<StockResponse> getStockById(@PathVariable Long id){
         return ResponseEntity.ok(stockService.getById(id));
     }
-    @GetMapping("/allStock")
-    public ResponseEntity<List<StockResponse>> getAllStock(){
+    @GetMapping("/all")
+    public ResponseEntity<List<StockResponse>> getAll(){
         return ResponseEntity.ok(stockService.getAllStock());
     }
+    @GetMapping("/allStock")
+    public ResponseEntity<List<StockResponse>> getAllStock(){
+        return ResponseEntity.ok(stockService.findByActivoTrue());
+    }
+
     @GetMapping("/bod/{idBod}")
     public ResponseEntity<List<StockResponse>> getStockByIdBod(@PathVariable Long idBod){
         return ResponseEntity.ok(stockService.getByBod(idBod));

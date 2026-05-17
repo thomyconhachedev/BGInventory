@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,6 +25,7 @@ public class StockService {
                 .cantidad(request.getCantidad())
                 .idProd(request.getIdProd())
                 .idBod(request.getIdBod())
+                .activo(true)
                 .build();
         Stock stockSaved = stockRepository.save(stock);
         return StockResponse.builder()
@@ -31,6 +33,7 @@ public class StockService {
                 .cantidad(stockSaved.getCantidad())
                 .idProd(stockSaved.getIdProd())
                 .idBod(stockSaved.getIdBod())
+                .activo(true)
                 .build();
     }
     // Todo el stock
@@ -42,6 +45,20 @@ public class StockService {
                         .cantidad(stock.getCantidad())
                         .idProd(stock.getIdProd())
                         .idBod(stock.getIdBod())
+                        .activo(stock.getActivo())
+                        .build())
+                .collect(Collectors.toList());
+    }
+    // Todo stock activo
+    public List<StockResponse> findByActivoTrue(){
+        return stockRepository.findByActivoTrue()
+                .stream()
+                .map(stock -> StockResponse.builder()
+                        .id(stock.getId())
+                        .cantidad(stock.getCantidad())
+                        .idProd(stock.getIdProd())
+                        .idBod(stock.getIdBod())
+                        .activo(stock.getActivo())
                         .build())
                 .collect(Collectors.toList());
     }
@@ -108,7 +125,9 @@ public class StockService {
     }
     // Eliminar Stock
     public String deleteStock(Long id){
-        stockRepository.deleteById(id);
+        Stock stock = stockRepository.findById(id).orElseThrow(() -> new StockNotFoundException(id));
+        stock.setActivo(false);
+        stockRepository.save(stock);
         return "Stock eliminado correctamente";
     }
 }

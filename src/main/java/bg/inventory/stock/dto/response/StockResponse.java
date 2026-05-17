@@ -15,4 +15,5 @@ public class StockResponse {
     private int cantidad;
     private Long idProd;
     private Long idBod;
+    private Boolean activo;
 }

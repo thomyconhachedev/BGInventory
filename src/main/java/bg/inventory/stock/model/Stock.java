@@ -13,7 +13,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @Entity
 @Table(name = "stock", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"idProd", "idBod"})
+        @UniqueConstraint(columnNames = {"id_prod", "id_bod"}
+        )
 })
 public class Stock {
     @Id
@@ -21,9 +22,14 @@ public class Stock {
     @Column(name = "id")
     private Long id;
     @NotNull
+    @Column(name = "cantidad")
     private int cantidad;
     @NotNull
+    @Column(name = "id_prod")
     private Long idProd;
     @NotNull
+    @Column(name = "id_bod")
     private Long idBod;
+    @Column(name = "activo", nullable = false)
+    private Boolean activo = true;
 }
