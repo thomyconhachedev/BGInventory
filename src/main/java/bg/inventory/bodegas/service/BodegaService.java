@@ -3,7 +3,6 @@ package bg.inventory.bodegas.service;
 import bg.inventory.bodegas.dto.request.CreateBodegaRequest;
 import bg.inventory.bodegas.dto.request.UpdateBodegaRequest;
 import bg.inventory.bodegas.dto.response.BodegaResponse;
-import bg.inventory.bodegas.exception.BodegaDuplicadaException;
 import bg.inventory.bodegas.exception.BodegaNotFoundException;
 import bg.inventory.bodegas.model.Bodega;
 import bg.inventory.bodegas.repository.IBodegaRepository;
@@ -20,9 +19,6 @@ public class BodegaService {
     private final IBodegaRepository bodegaRepository;
 
     public BodegaResponse crearBodega(CreateBodegaRequest request){
-        if(bodegaRepository.findBodegaByNombreNative(request.getNombreBod()).isPresent()){
-            throw new BodegaDuplicadaException(request.getNombreBod());
-        }
         Bodega bodega = Bodega.builder()
                 .nombreBod(request.getNombreBod())
                 .direccionBod(request.getDireccionBod())
