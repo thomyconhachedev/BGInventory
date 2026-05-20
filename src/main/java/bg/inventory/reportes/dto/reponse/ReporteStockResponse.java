@@ -13,5 +13,5 @@ public class ReporteStockResponse {
 
     private Long idProd;
     private Long idBod;
-    private Long cantidad;
+    private int cantidad;
 }
