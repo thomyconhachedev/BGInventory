@@ -9,11 +9,13 @@ import bg.inventory.reportes.dto.reponse.ReporteSalidaResponse;
 import bg.inventory.reportes.dto.reponse.ReporteStockResponse;
 import bg.inventory.reportes.repository.IReporteRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class ReporteService {
@@ -23,14 +25,9 @@ public class ReporteService {
     private final EntradaClient entradaClient;
     private final SalidaClient salidaClient;
 
-    //guardar reportes
-    /*
     //Mostrar reportes stock
-    public void guardarReportes(){
-        reporteRepository.save()
-    }
-     */
     public List<ReporteStockResponse> reporteStock(){
+
         return stockClient.reporteStock();
     }
     //Mostrar reportes entrada
@@ -42,6 +39,7 @@ public class ReporteService {
         return salidaClient.reporteSalida();
     }
     public List<ReporteConsolidadoResponse> reporteConsolidado() {
+
         List<ReporteStockResponse> stock = stockClient.reporteStock();
         List<ReporteEntradaResponse> entradas = entradaClient.reporteEntrada();
         List<ReporteSalidaResponse> salidas = salidaClient.reporteSalida();

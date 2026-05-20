@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 public class ReporteConsolidadoResponse {
     private Long idProd;
     private Long idBod;
-    private Long stockActual;
+    private Integer stockActual;
     private Integer totalEntradas;
     private Integer cantidadMovEntradas;
     private Integer totalSalidas;
