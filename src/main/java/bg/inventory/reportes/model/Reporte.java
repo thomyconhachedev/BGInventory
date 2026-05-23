@@ -1,6 +1,6 @@
 package bg.inventory.reportes.model;
 
-import jakarta.persistence.*;
+import  jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,4 +25,7 @@ public class Reporte {
     private Long idSalida;
     @Column(name = "id_stock")
     private Long idStock;
+    @ManyToOne
+    @JoinColumn(name = "id_tipo")
+    private TipoReporte tipoReporte;
 }

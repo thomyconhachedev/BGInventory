@@ -1,9 +1,6 @@
 package bg.inventory.reportes.controller;
 
-import bg.inventory.reportes.dto.reponse.ReporteConsolidadoResponse;
-import bg.inventory.reportes.dto.reponse.ReporteEntradaResponse;
-import bg.inventory.reportes.dto.reponse.ReporteSalidaResponse;
-import bg.inventory.reportes.dto.reponse.ReporteStockResponse;
+import bg.inventory.reportes.dto.reponse.*;
 import bg.inventory.reportes.service.ReporteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +16,10 @@ import java.util.List;
 public class ReporteController {
 
     private final ReporteService reporteService;
+    @GetMapping("/allReportes")
+    public ResponseEntity<List<ReporteResponse>> getAllReports(){
+        return ResponseEntity.ok(reporteService.allReports());
+    }
     @GetMapping("/stock")
     public ResponseEntity<List<ReporteStockResponse>> getAllStockReports(){
         return ResponseEntity.ok(reporteService.reporteStock());

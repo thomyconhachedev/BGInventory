@@ -3,15 +3,16 @@ package bg.inventory.reportes.service;
 import bg.inventory.reportes.client.EntradaClient;
 import bg.inventory.reportes.client.SalidaClient;
 import bg.inventory.reportes.client.StockClient;
-import bg.inventory.reportes.dto.reponse.ReporteConsolidadoResponse;
-import bg.inventory.reportes.dto.reponse.ReporteEntradaResponse;
-import bg.inventory.reportes.dto.reponse.ReporteSalidaResponse;
-import bg.inventory.reportes.dto.reponse.ReporteStockResponse;
+import bg.inventory.reportes.dto.reponse.*;
+import bg.inventory.reportes.model.Reporte;
+import bg.inventory.reportes.model.TipoReporte;
 import bg.inventory.reportes.repository.IReporteRepository;
+import bg.inventory.reportes.repository.ITipoReporteRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,22 +22,57 @@ import java.util.stream.Collectors;
 public class ReporteService {
 
     private final IReporteRepository reporteRepository;
+    private final ITipoReporteRepository tipoReporteRepository;
     private final StockClient stockClient;
     private final EntradaClient entradaClient;
     private final SalidaClient salidaClient;
 
-    //Mostrar reportes stock
-    public List<ReporteStockResponse> reporteStock(){
+    public List<ReporteResponse> allReports(){
+        log.info("Mostrando todos los reportes guardados en la base de datos");
+        return reporteRepository.findAll()
+                .stream()
+                .map(reporte -> ReporteResponse.builder()
+                        .idReporte(reporte.getIdReporte())
+                        .fechaReporte(reporte.getFechaReporte())
+                        .idEntrada(reporte.getIdEntrada())
+                        .idSalida(reporte.getIdSalida())
+                        .idStock(reporte.getIdStock())
+                        .tipoReporte(reporte.getTipoReporte())
+                        .build())
+                .collect(Collectors.toList());
+    }
+    //Guardar Reporte
+    private void guardarReporte(Long idEntrada, Long idSalida, Long idStock, String tipo) {
+        TipoReporte tipoReporte = tipoReporteRepository.findByNombreTipo(tipo)
+                .orElseThrow(() -> new RuntimeException("Tipo de reporte no encontrado: " + tipo));
 
-        return stockClient.reporteStock();
+        Reporte reporte = Reporte.builder()
+                .fechaReporte(String.valueOf(LocalDateTime.now()))
+                .idEntrada(idEntrada)
+                .idSalida(idSalida)
+                .idStock(idStock)
+                .tipoReporte(tipoReporte)
+                .build();
+        reporteRepository.save(reporte);
+        log.info("Reporte tipo {} guardado correctamente", tipo);
     }
-    //Mostrar reportes entrada
-    public List<ReporteEntradaResponse> reporteEntrada(){
-        return entradaClient.reporteEntrada();
+    //Mostrar reportes stock
+    public List<ReporteStockResponse> reporteStock() {
+        List<ReporteStockResponse> stocks = stockClient.reporteStock();
+        guardarReporte(null, null, null, "STOCK");
+        return stocks;
     }
-    //Mostrar reportes salida
-    public List<ReporteSalidaResponse> reporteSalida(){
-        return salidaClient.reporteSalida();
+
+    public List<ReporteEntradaResponse> reporteEntrada() {
+        List<ReporteEntradaResponse> entradas = entradaClient.reporteEntrada();
+        entradas.forEach(e -> guardarReporte(e.getIdEntrada(), null, null, "ENTRADA"));
+        return entradas;
+    }
+
+    public List<ReporteSalidaResponse> reporteSalida() {
+        List<ReporteSalidaResponse> salidas = salidaClient.reporteSalida();
+        salidas.forEach(s -> guardarReporte(null, s.getIdSalida(), null, "SALIDA"));
+        return salidas;
     }
     public List<ReporteConsolidadoResponse> reporteConsolidado() {
 
@@ -83,4 +119,5 @@ public class ReporteService {
                             .build();
                 })
                 .collect(Collectors.toList());
+
     }}
