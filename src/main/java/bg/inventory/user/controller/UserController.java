@@ -4,10 +4,13 @@ import bg.inventory.user.dto.request.ChangeRoleRequest;
 import bg.inventory.user.dto.request.CreateUserRequest;
 import bg.inventory.user.dto.request.UpdateUserRequest;
 import bg.inventory.user.dto.response.RoleResponse;
+import bg.inventory.user.dto.response.UserInternalResponse;
 import bg.inventory.user.dto.response.UserResponse;
 import bg.inventory.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +22,8 @@ import java.util.List;
 public class UserController{
 
     private final UserService userService;
+    @Value("${internal.api.key}")
+    private String internalApiKey;
 
     // GET MAPPING's
     @GetMapping()
@@ -34,7 +39,13 @@ public class UserController{
     public ResponseEntity<UserResponse> getByEmail(@PathVariable String email){
         return ResponseEntity.ok(userService.getByEmail(email));
     }
-
+    @GetMapping("/internal/email/{email}")
+    public ResponseEntity<UserInternalResponse> getByEmailInternal(@PathVariable String email, @RequestHeader("X-Internal-Key") String key){
+        if (!key.equals(internalApiKey)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(userService.getByEmailInternal(email));
+    }
     //POST MAPPING 's
     @PostMapping()
     public ResponseEntity<UserResponse> createUser(@RequestBody @Valid CreateUserRequest request){

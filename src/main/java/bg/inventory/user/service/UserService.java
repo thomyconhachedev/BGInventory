@@ -4,6 +4,8 @@ import bg.inventory.user.dto.request.ChangeRoleRequest;
 import bg.inventory.user.dto.request.CreateUserRequest;
 import bg.inventory.user.dto.request.UpdateUserRequest;
 import bg.inventory.user.dto.response.RoleResponse;
+import bg.inventory.user.dto.response.UserInternalResponse;
+import bg.inventory.user.exception.UsuarioNotFoundException;
 import bg.inventory.user.model.Role;
 import bg.inventory.user.dto.response.UserResponse;
 import bg.inventory.user.model.Users;
@@ -45,7 +47,7 @@ public class UserService {
     }
 
     public UserResponse getById(Long id){
-        Users user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("No existe usuario con este ID"));
+        Users user = userRepository.findById(id).orElseThrow(() -> new UsuarioNotFoundException(id));
 
         return UserResponse.builder()
                 .id(user.getId())
@@ -83,7 +85,7 @@ public class UserService {
     }
     public UserResponse updateUser(Long id, UpdateUserRequest request){
         Users user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado."));
+                .orElseThrow(() -> new UsuarioNotFoundException(id));
         if (request.getNombre() != null)    user.setNombre(request.getNombre());
         if (request.getApellido() != null)  user.setApellido(request.getApellido());
         if (request.getUsername() != null)  user.setUsername(request.getUsername());
@@ -107,7 +109,7 @@ public class UserService {
 
     public RoleResponse changeRole(Long id, ChangeRoleRequest request){
         Users user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new UsuarioNotFoundException(id));
         if(request.getRole() != null) user.setRole(request.getRole());
 
         Users userUpdated = userRepository.save(user);
@@ -118,9 +120,22 @@ public class UserService {
                 .build();
     }
     public String deleteUser(Long id){
-        Users user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Users user = userRepository.findById(id).orElseThrow(() -> new UsuarioNotFoundException(id));
         userRepository.deleteById(id);
         return "Usuario eliminado exitosamente";
     }
 
+    public UserInternalResponse getByEmailInternal(String email) {
+        Users user = userRepository.findUsersByEmail(email)
+                .orElseThrow(() -> new UsuarioNotFoundException(email));
+        return UserInternalResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .nombre(user.getNombre())
+                .apellido(user.getApellido())
+                .rolUsuario(user.getRole().name())
+                .passwordHash(user.getPassword())
+                .build();
+    }
 }
