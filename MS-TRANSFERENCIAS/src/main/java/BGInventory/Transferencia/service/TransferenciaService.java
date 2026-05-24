@@ -39,7 +39,7 @@ public class TransferenciaService {
     private void validarProductoExistente(Long productoId){
         try{
             webClient.get()
-                    .uri("http://localhost:8086/api/productos/{id}", productoId)
+                    .uri("http://localhost:8084/api/productos/{id}", productoId)
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
