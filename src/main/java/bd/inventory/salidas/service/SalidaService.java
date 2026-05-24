@@ -7,12 +7,15 @@ import bd.inventory.salidas.dto.response.SalidaResponse;
 import bd.inventory.salidas.model.Salida;
 import bd.inventory.salidas.repository.ISalidaRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SalidaService {
@@ -22,6 +25,8 @@ public class SalidaService {
 
     //Crear salida
     public SalidaResponse crearSalida(CreateSalidaRequest request){
+        log.info("Registrando nueva salida | producto: {} | bodega: {} | cantidad: {}",
+                request.getIdProd(), request.getIdBod(), request.getCantidadSalida());
         Salida salida = Salida.builder()
                 .fechaSalida(String.valueOf(LocalDateTime.now()))
                 .cantidadSalida(request.getCantidadSalida())
@@ -30,6 +35,11 @@ public class SalidaService {
                 .idProv(request.getIdProv())
                 .build();
         Salida saved  = salidaRepository.save(salida);
+        log.info("Salida guardada correctamente | idSalida: {}", saved.getIdSalida());
+
+        log.info("Actualizando stock por salida registrada | producto: {} | bodega: {}",
+                request.getIdProd(), request.getIdBod());
+
         stockClient.updateStock(UpdateStockRequest.builder()
                 .idProd(request.getIdProd())
                 .idBod(request.getIdBod())
@@ -46,6 +56,7 @@ public class SalidaService {
     }
     //Mostrar Salidas
     public List<SalidaResponse> mostrarSalidas(){
+        log.info("Obteniendo listado completo de salidas");
         return salidaRepository.findAll()
                 .stream()
                 .map(salida -> SalidaResponse.builder()
@@ -60,7 +71,13 @@ public class SalidaService {
     }
     //Mostrar salida por id
     public SalidaResponse mostrarSalidaId(Long id){
-        Salida salida = salidaRepository.findById(id).orElseThrow();
+        log.info("Buscando salida por id: {}", id);
+
+        Salida salida = salidaRepository.findById(id).orElseThrow(() -> {
+                    log.warn("Salida no encontrada con id: {}", id);
+                    return new RuntimeException("Salida no encontrada");
+                });
+
         return SalidaResponse.builder()
                 .idSalida(salida.getIdSalida())
                 .fechaSalida(salida.getFechaSalida())
@@ -72,6 +89,7 @@ public class SalidaService {
     }
     //Mostrar salidas por producto
     public List<SalidaResponse> mostrarSalidasIdProd(Long idProd){
+        log.info("Buscando salidas por producto | idProd: {}", idProd);
         return salidaRepository.findAllByIdProd(idProd)
                 .stream()
                 .map(salida -> SalidaResponse.builder()
@@ -86,6 +104,8 @@ public class SalidaService {
     }
     //Mostrar salidas por bodega
     public List<SalidaResponse> mostrarSalidasIdBod(Long idBod){
+        log.info("Buscando salidas por bodega | idBod: {}", idBod);
+
         return salidaRepository.findAllByIdBod(idBod)
                 .stream()
                 .map(salida -> SalidaResponse.builder()
@@ -100,6 +120,8 @@ public class SalidaService {
     }
     //Mostrar salidas por proveedor
     public List<SalidaResponse> mostrarSalidasIdProv(Long idProv){
+        log.info("Buscando salidas por proveedor | idProv: {}", idProv);
+
         return salidaRepository.findAllByIdProv(idProv)
                 .stream()
                 .map(salida -> SalidaResponse.builder()
@@ -113,8 +135,29 @@ public class SalidaService {
                 .collect(Collectors.toList());
     }
     //Eliminar salida por id
+    @Transactional
     public String eliminarSalida(Long id){
+
+        log.info("Eliminando salida y revirtiendo stock | idSalida: {}", id);
+
+        Salida salida = salidaRepository.findByIdSalida(id).orElseThrow(() -> {
+                    log.warn("No se pudo eliminar. Salida no encontrada | id: {}", id);
+                    return new RuntimeException("Salida no encontrada");
+                });
+
+        log.info("Revirtiendo stock de salida | producto: {} | bodega: {} | cantidad: {}",
+                salida.getIdProd(), salida.getIdBod(), salida.getCantidadSalida());
+
+        stockClient.updateStock(UpdateStockRequest.builder()
+                .idProd(salida.getIdProd())
+                .idBod(salida.getIdBod())
+                .delta(salida.getCantidadSalida())
+                .build());
+
         salidaRepository.removeByIdSalida(id);
+
+        log.info("Salida eliminada correctamente | idSalida: {}", id);
+
         return "Salida eliminada exitosamente";
     }
 }
