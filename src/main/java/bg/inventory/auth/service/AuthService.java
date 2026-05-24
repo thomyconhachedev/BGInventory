@@ -11,6 +11,7 @@ import bg.inventory.auth.model.TokenAuth;
 import bg.inventory.auth.repository.ITokenRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -29,24 +31,27 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        // 1 — busca el usuario por email en ms-usuarios
+        log.info("Intento de login para el correo: {}", request.getEmail());
         UserClientResponse user = userClient.getUserByEmail(request.getEmail());
 
-        // 2 — compara la password con BCrypt
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            log.warn("Login fallido: contraseña incorrecta | email: {}", request.getEmail());
             throw new InvalidCredentialsException();
         }
 
-        // 3 — genera el token con id y rol como claims
+        log.info("Credenciales válidas para el usuario: {}", user.getUsername());
+
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", user.getRolUsuario());
         claims.put("email", user.getEmail());
+
+        log.info("Generando token para el usuario: {}", user.getUsername());
         String token = jwtService.getToken(claims, user.getEmail());
 
-        // 4 — elimina tokens anteriores del mismo usuario
+        log.info("Eliminando tokens activos anteriores del usuario: {}", user.getUsername());
         tokenRepository.deleteByIdUsuario(user.getId());
 
-        // 5 — guarda el nuevo token en BD
+        log.info("Guardando nuevo token de sesión para el usuario: {}", user.getUsername());
         tokenRepository.save(TokenAuth.builder()
                 .token(token)
                 .tipoToken("Bearer")
@@ -54,30 +59,31 @@ public class AuthService {
                 .idUsuario(user.getId())
                 .build());
 
+        log.info("Login exitoso para el usuario: {}", user.getUsername());
         return AuthResponse.builder().token(token).build();
     }
-
     public AuthResponse register(RegisterRequest request) {
-        // 1 — crea el usuario en ms-usuarios
+        log.info("Iniciando registro de usuario con correo: {}", request.getEmail());
+        log.info("Creando usuario en el servicio de usuarios.");
         userClient.createUser(request);
 
-        // 2 — obtiene el usuario recién creado
+        log.info("Buscando usuario recién creado por correo.");
         UserClientResponse user = userClient.getUserByEmail(request.getEmail());
-
-        // 3 — genera el token
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", user.getRolUsuario());
         claims.put("email", user.getEmail());
+
+        log.info("Generando token JWT para el usuario.");
         String token = jwtService.getToken(claims, user.getEmail());
 
-        // 4 — guarda el token en BD
+        log.info("Guardando token de autenticación en la base de datos.");
         tokenRepository.save(TokenAuth.builder()
                 .token(token)
                 .tipoToken("Bearer")
                 .fechaExp(LocalDateTime.now().plusDays(1))
                 .idUsuario(user.getId())
                 .build());
-
+        log.info("Registro completado correctamente para el usuario: {}", request.getUsername());
         return AuthResponse.builder().token(token).build();
     }
 }

@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserClientResponse {
     private Long id;
-    private String nombreUsuario;
+    private String nombre;
     private String apellido;
     private String username;
     private String email;
