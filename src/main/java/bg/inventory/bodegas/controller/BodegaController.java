@@ -41,14 +41,18 @@ public class BodegaController {
     public ResponseEntity<BodegaResponse> createBodega(@RequestBody @Valid CreateBodegaRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(bodegaService.crearBodega(request));
     }
+    @PostMapping("/activar/{id}")
+    public ResponseEntity<String> activateBodega(@PathVariable Long id){
+        return ResponseEntity.ok(bodegaService.activarBodega(id));
+    }
     //Patch Mapping
     @PatchMapping("/actualizar/{id}")
     public ResponseEntity<BodegaResponse> updateBodega(@PathVariable Long id, @RequestBody @Valid UpdateBodegaRequest request){
         return ResponseEntity.ok(bodegaService.actualizarBodega(id, request));
     }
     //Delete Mapping
-    @DeleteMapping("/eliminar/{id}")
+    @DeleteMapping("/desactivar/{id}")
     public ResponseEntity<String> deleteBodega(@PathVariable Long id){
-        return ResponseEntity.ok(bodegaService.eliminarBodega(id));
+        return ResponseEntity.ok(bodegaService.desactivarBodega(id));
     }
 }
