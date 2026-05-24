@@ -8,12 +8,13 @@ import bg.inventory.stock.model.Stock;
 import bg.inventory.stock.repository.IStockRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StockService {
@@ -21,6 +22,11 @@ public class StockService {
     private final IStockRepository stockRepository;
     // Crear stock
     public StockResponse createStock(CreateStockRequest request){
+        if(stockRepository.existsByIdProdAndIdBod(request.getIdProd(), request.getIdBod())){
+            log.warn("Intento de registro de stock con combinacion de id's ya existente.");
+            throw new RuntimeException("Ya existe stock para este producto en esta bodega.");
+        }
+        log.info("Creando nuevo stock.");
         Stock stock = Stock.builder()
                 .cantidad(request.getCantidad())
                 .idProd(request.getIdProd())
@@ -28,6 +34,7 @@ public class StockService {
                 .activo(true)
                 .build();
         Stock stockSaved = stockRepository.save(stock);
+        log.info("Stock creado exitosamente con id: {}", stockSaved.getId());
         return StockResponse.builder()
                 .id(stockSaved.getId())
                 .cantidad(stockSaved.getCantidad())
@@ -38,6 +45,7 @@ public class StockService {
     }
     // Todo el stock
     public List<StockResponse> getAllStock(){
+        log.info("Mostrando todos los stock creados.");
         return stockRepository.findAll()
                 .stream()
                 .map(stock -> StockResponse.builder()
@@ -51,6 +59,7 @@ public class StockService {
     }
     // Todo stock activo
     public List<StockResponse> findByActivoTrue(){
+        log.info("Mostrando todos los stock disponibles.");
         return stockRepository.findByActivoTrue()
                 .stream()
                 .map(stock -> StockResponse.builder()
@@ -64,7 +73,11 @@ public class StockService {
     }
     // Stock por id
     public StockResponse getById(Long id){
-        Stock stock = stockRepository.findById(id).orElseThrow(() -> new StockNotFoundException(id));
+        log.info("Buscando stock con id: {}.", id);
+        Stock stock = stockRepository.findById(id).orElseThrow(() -> {
+            log.warn("Stock no encontrado con el id: {}", id);
+            return new StockNotFoundException(id);
+        });
         return StockResponse.builder()
                 .id(stock.getId())
                 .cantidad(stock.getCantidad())
@@ -74,6 +87,7 @@ public class StockService {
     }
     // Stock por producto
     public List<StockResponse> getByProduct(Long idProd){
+        log.info("Buscando todos los stock de un producto en todas las bodegas disponibles.");
         return stockRepository.findStocksByIdProd(idProd)
                         .stream()
                         .map(stock -> StockResponse.builder()
@@ -86,6 +100,7 @@ public class StockService {
     }
     // Stock por bodega
     public List<StockResponse> getByBod(Long idBod){
+        log.info("Buscando todos los stock de productos en una bodega.");
         return stockRepository.findStocksByIdBod(idBod)
                 .stream()
                 .map(stock -> StockResponse.builder()
@@ -98,7 +113,12 @@ public class StockService {
     }
     // Stock por producto y bodega
     public StockResponse getByProdBod(Long idProd, Long idBod){
-        Stock stock = stockRepository.findByIdProdAndIdBod(idProd, idBod).orElseThrow(() -> new StockNotFoundException(idProd, idBod));
+        log.info("Buscando stock con id de producto: {} y id bodega: {}", idProd, idBod);
+        Stock stock = stockRepository.findByIdProdAndIdBod(idProd, idBod).orElseThrow(() -> {
+                log.warn("Stock no encontrado con id producto {} y id bodega: {}", idProd, idBod);
+                return new StockNotFoundException(idProd, idBod);
+        });
+        log.info("Stock encontrado con id: {}", stock.getId());
         return StockResponse.builder()
                 .id(stock.getId())
                 .cantidad(stock.getCantidad())
@@ -109,13 +129,19 @@ public class StockService {
     // actualizar Stock
     @Transactional
     public StockResponse updateStock(Long idProd, Long idBod, int delta){
-        Stock stock = stockRepository.findByIdProdAndIdBod(idProd, idBod).orElseThrow(() -> new StockNotFoundException(idProd, idBod));
+        log.info("Buscando stock para actualizar.");
+        Stock stock = stockRepository.findByIdProdAndIdBod(idProd, idBod).orElseThrow(() -> {
+            log.warn("Stock no encontrado con id producto {} y id bodega: {}", idProd, idBod);
+            return new StockNotFoundException(idProd, idBod);
+        });
         int nuevaCant = stock.getCantidad() + delta;
         if (nuevaCant < 0) {
             throw new StockInsuficienteException(idProd, stock.getCantidad(), Math.abs(delta));
         }
+        log.info("Guardando nueva cantidad de stock en el stock: {}", stock.getId() );
         stock.setCantidad(nuevaCant);
         Stock stockAct = stockRepository.save(stock);
+        log.info("Stock con id: {} actualizado correctamente", stockAct.getId());
         return StockResponse.builder()
                 .id(stockAct.getId())
                 .cantidad(stockAct.getCantidad())
@@ -125,9 +151,14 @@ public class StockService {
     }
     // Eliminar Stock
     public String deleteStock(Long id){
-        Stock stock = stockRepository.findById(id).orElseThrow(() -> new StockNotFoundException(id));
+        log.info("Iniciando el proceso de inhabilitar un stock.");
+        Stock stock = stockRepository.findById(id).orElseThrow(() -> {
+            log.warn("Stock no encontrado con el id: {}", id);
+            return new StockNotFoundException(id);
+        });
         stock.setActivo(false);
+        log.info("Stock con id: {}, inhabilitado correctamente", stock.getId());
         stockRepository.save(stock);
-        return "Stock eliminado correctamente";
+        return "Stock inhabilitado correctamente";
     }
 }
