@@ -2,7 +2,6 @@ package bd.inventory.salidas.service;
 
 import bd.inventory.salidas.config.StockClient;
 import bd.inventory.salidas.dto.request.CreateSalidaRequest;
-import bd.inventory.salidas.dto.request.UpdateSalidaRequest;
 import bd.inventory.salidas.dto.request.UpdateStockRequest;
 import bd.inventory.salidas.dto.response.SalidaResponse;
 import bd.inventory.salidas.model.Salida;
@@ -118,24 +117,4 @@ public class SalidaService {
         salidaRepository.removeByIdSalida(id);
         return "Salida eliminada exitosamente";
     }
-    //Update salida por id
-    public SalidaResponse editarSalida(Long id, UpdateSalidaRequest request){
-        Salida salida = salidaRepository.findByIdSalida(id).orElseThrow();
-        if (request.getCantidadSalida() != null) salida.setCantidadSalida(request.getCantidadSalida());
-        if (request.getFechaSalida() != null) salida.setFechaSalida(request.getFechaSalida());
-        if (request.getIdBod() != null) salida.setIdBod(request.getIdBod());
-        if (request.getIdProd() != null) salida.setIdProd(request.getIdProd());
-        if (request.getIdProv() != null) salida.setIdProv(request.getIdProv());
-
-        Salida salidaUpdated = salidaRepository.save(salida);
-        return SalidaResponse.builder()
-                .idSalida(salidaUpdated.getIdSalida())
-                .fechaSalida(salidaUpdated.getFechaSalida())
-                .cantidadSalida(salidaUpdated.getCantidadSalida())
-                .idProd(salidaUpdated.getIdProd())
-                .idBod(salidaUpdated.getIdBod())
-                .idProv(salidaUpdated.getIdProv())
-                .build();
-    }
-
 }

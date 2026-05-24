@@ -1,7 +1,6 @@
 package bd.inventory.salidas.controller;
 
 import bd.inventory.salidas.dto.request.CreateSalidaRequest;
-import bd.inventory.salidas.dto.request.UpdateSalidaRequest;
 import bd.inventory.salidas.dto.response.SalidaResponse;
 import bd.inventory.salidas.service.SalidaService;
 import jakarta.validation.Valid;
@@ -50,10 +49,4 @@ public class SalidaController {
     public ResponseEntity<String> deleteSalida(@PathVariable Long id){
         return ResponseEntity.ok(salidaService.eliminarSalida(id));
     }
-    //Patch Mapping
-    @PatchMapping("/editar/{id}")
-    public ResponseEntity<SalidaResponse> updateSalida(@PathVariable Long id, @RequestBody UpdateSalidaRequest request){
-        return ResponseEntity.ok(salidaService.editarSalida(id,request));
-    }
-
 }
