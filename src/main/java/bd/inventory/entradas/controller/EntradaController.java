@@ -1,7 +1,6 @@
 package bd.inventory.entradas.controller;
 
 import bd.inventory.entradas.dto.request.CreateEntradaRequest;
-import bd.inventory.entradas.dto.request.UpdateEntradaRequest;
 import bd.inventory.entradas.dto.response.EntradaResponse;
 import bd.inventory.entradas.service.EntradaService;
 import jakarta.validation.Valid;
@@ -44,11 +43,6 @@ public class EntradaController {
     @PostMapping("/crearEntrada")
     public ResponseEntity<EntradaResponse> createEntrada(@RequestBody @Valid CreateEntradaRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(entradaService.crearEntrada(request));
-    }
-    //Patch Mapping
-    @PatchMapping("/editar/{id}")
-    public ResponseEntity<EntradaResponse> updateEntrada(@PathVariable Long id, @RequestBody UpdateEntradaRequest request){
-        return ResponseEntity.ok(entradaService.editarEntrada(id, request));
     }
     //Delete Mapping
     @DeleteMapping("/eliminar/{id}")

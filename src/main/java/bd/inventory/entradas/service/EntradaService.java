@@ -2,18 +2,20 @@ package bd.inventory.entradas.service;
 
 import bd.inventory.entradas.client.StockClient;
 import bd.inventory.entradas.dto.request.CreateEntradaRequest;
-import bd.inventory.entradas.dto.request.UpdateEntradaRequest;
 import bd.inventory.entradas.dto.request.UpdateStockRequest;
 import bd.inventory.entradas.dto.response.EntradaResponse;
 import bd.inventory.entradas.model.Entrada;
 import bd.inventory.entradas.repository.IEntradaRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EntradaService {
@@ -23,6 +25,7 @@ public class EntradaService {
 
     // Crear entrada
     public EntradaResponse crearEntrada(CreateEntradaRequest request) {
+        log.info("Registrando nueva entrada | producto: {} | bodega: {} | cantidad: {}", request.getIdProd(), request.getIdBod(), request.getCantidadEntrada());
         Entrada entrada = Entrada.builder()
                 .fechaEntrada(String.valueOf(LocalDateTime.now()))
                 .cantidadEntrada(request.getCantidadEntrada())
@@ -31,6 +34,10 @@ public class EntradaService {
                 .idProv(request.getIdProv())
                 .build();
         Entrada saved = entradaRepository.save(entrada);
+        log.info("Entrada guardada correctamente | idEntrada: {}", saved.getIdEntrada());
+
+        log.info("Actualizando stock por entrada registrada | producto: {} | bodega: {}", request.getIdProd(), request.getIdBod());
+
         stockClient.updateStock(UpdateStockRequest.builder()
                 .idProd(request.getIdProd())
                 .idBod(request.getIdBod())
@@ -49,6 +56,7 @@ public class EntradaService {
 
     //Mostrar todas las entradas
     public List<EntradaResponse> mostrarEntradas() {
+        log.info("Obteniendo listado completo de entradas");
         return entradaRepository.findAll()
                 .stream()
                 .map(entrada -> EntradaResponse.builder()
@@ -64,7 +72,12 @@ public class EntradaService {
 
     //Mostrar por id
     public EntradaResponse buscarPorId(Long id) {
-        Entrada entrada = entradaRepository.findById(id).orElseThrow();
+        log.info("Buscando entrada por id: {}", id);
+
+        Entrada entrada = entradaRepository.findById(id).orElseThrow(() -> {
+                    log.warn("Entrada no encontrada con id: {}", id);
+                    return new RuntimeException("Entrada no encontrada");
+                });
         return EntradaResponse.builder()
                 .idEntrada(entrada.getIdEntrada())
                 .fechaEntrada(entrada.getFechaEntrada())
@@ -77,6 +90,7 @@ public class EntradaService {
 
     //Mostrar por producto
     public List<EntradaResponse> buscarPorIdProd(Long idProd) {
+        log.info("Buscando entradas por producto | idProd: {}", idProd);
         return entradaRepository.findAllByIdProd(idProd)
                 .stream()
                 .map(entrada -> EntradaResponse.builder()
@@ -89,9 +103,9 @@ public class EntradaService {
                         .build())
                 .collect(Collectors.toList());
     }
-
-    //Mostrar por entrada
+    //Mostrar por bodega
     public List<EntradaResponse> buscarPorIdBod(Long idBod) {
+        log.info("Buscando entradas por bodega | idBod: {}", idBod);
         return entradaRepository.findAllByIdBod(idBod)
                 .stream()
                 .map(entrada -> EntradaResponse.builder()
@@ -104,9 +118,9 @@ public class EntradaService {
                         .build())
                 .collect(Collectors.toList());
     }
-
     //Mostrar por Proveedor
     public List<EntradaResponse> buscarPorIdProv(Long idProv) {
+        log.info("Buscando entradas por proveedor | idProv: {}", idProv);
         return entradaRepository.findAllByIdProv(idProv)
                 .stream()
                 .map(entrada -> EntradaResponse.builder()
@@ -121,28 +135,20 @@ public class EntradaService {
     }
 
     //Eliminar entrada
+    @Transactional
     public String eliminarEntrada(Long id) {
+        log.info("Eliminando entrada con id: {}", id);
+        Entrada entrada = entradaRepository.findById(id).orElseThrow(() -> {
+            log.warn("Entrada no encontrada con id: {}", id);
+            return new RuntimeException("Entrada no encontrada");
+        });
+        stockClient.updateStock(UpdateStockRequest.builder()
+                .idProd(entrada.getIdProd())
+                .idBod(entrada.getIdBod())
+                .delta(-entrada.getCantidadEntrada())
+                .build());
         entradaRepository.removeByIdEntrada(id);
+        log.info("Entrada eliminada y stock revertido correctamente | idEntrada: {}", id);
         return "Entrada eliminada correctamente";
-    }
-
-    //Editar entrada
-    public EntradaResponse editarEntrada(Long id, UpdateEntradaRequest request) {
-        Entrada entrada = entradaRepository.findByIdEntrada(id).orElseThrow();
-        if (request.getCantidadEntrada() != null) entrada.setCantidadEntrada(request.getCantidadEntrada());
-        if (request.getFechaEntrada() != null) entrada.setFechaEntrada(request.getFechaEntrada());
-        if (request.getIdBod() != null) entrada.setIdBod(request.getIdBod());
-        if (request.getIdProd() != null) entrada.setIdProd(request.getIdProd());
-        if (request.getIdProv() != null) entrada.setIdProv(request.getIdProv());
-
-        Entrada entradaUpdated = entradaRepository.save(entrada);
-        return EntradaResponse.builder()
-                .idEntrada(entradaUpdated.getIdEntrada())
-                .fechaEntrada(entradaUpdated.getFechaEntrada())
-                .cantidadEntrada(entradaUpdated.getCantidadEntrada())
-                .idProd(entradaUpdated.getIdProd())
-                .idBod(entradaUpdated.getIdBod())
-                .idProv(entradaUpdated.getIdProv())
-                .build();
     }
 }
