@@ -2,9 +2,8 @@ package bg.inventory.reportes.client;
 
 import bg.inventory.reportes.dto.reponse.ReporteStockResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -14,18 +13,20 @@ public class StockClient {
     @Value("${internal.api.key}")
     private String apiKey;
 
-    private final RestClient restClient;
+    private final WebClient webClient;
 
-    public StockClient(RestClient.Builder builder) {
-        this.restClient = builder
+    public StockClient(WebClient.Builder builder) {
+        this.webClient = builder
                 .baseUrl("http://localhost:8083")
                 .build();
     }
-    public List<ReporteStockResponse> reporteStock(){
-        return restClient.get()
+    public List<ReporteStockResponse> reporteStock() {
+        return webClient.get()
                 .uri("/api/v1/stock/allStock")
                 .header("X-Internal-Key", apiKey)
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<ReporteStockResponse>>() {});
+                .bodyToFlux(ReporteStockResponse.class) // Flux para listas
+                .collectList()
+                .block();
     }
 }
