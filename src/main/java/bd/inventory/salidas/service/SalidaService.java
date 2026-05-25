@@ -24,27 +24,36 @@ public class SalidaService {
     private final StockClient stockClient;
 
     //Crear salida
+    @Transactional
     public SalidaResponse crearSalida(CreateSalidaRequest request){
-        log.info("Registrando nueva salida | producto: {} | bodega: {} | cantidad: {}",
-                request.getIdProd(), request.getIdBod(), request.getCantidadSalida());
+
+        int stockActual = stockClient.obtenerStock(
+                request.getIdProd(),
+                request.getIdBod()
+        );
+
+        if (stockActual < request.getCantidadSalida()) {
+            log.warn("Stock insuficiente | producto: {} | bodega: {} | stock: {} | solicitado: {}",
+                    request.getIdProd(), request.getIdBod(), stockActual, request.getCantidadSalida());
+            throw new IllegalStateException("Stock insuficiente");
+        }
+
         Salida salida = Salida.builder()
-                .fechaSalida(String.valueOf(LocalDateTime.now()))
+                .fechaSalida(LocalDateTime.now().toString())
                 .cantidadSalida(request.getCantidadSalida())
                 .idProd(request.getIdProd())
                 .idBod(request.getIdBod())
                 .idProv(request.getIdProv())
                 .build();
-        Salida saved  = salidaRepository.save(salida);
-        log.info("Salida guardada correctamente | idSalida: {}", saved.getIdSalida());
 
-        log.info("Actualizando stock por salida registrada | producto: {} | bodega: {}",
-                request.getIdProd(), request.getIdBod());
+        Salida saved = salidaRepository.save(salida);
 
         stockClient.updateStock(UpdateStockRequest.builder()
                 .idProd(request.getIdProd())
                 .idBod(request.getIdBod())
                 .delta(-request.getCantidadSalida())
                 .build());
+
         return SalidaResponse.builder()
                 .idSalida(saved.getIdSalida())
                 .fechaSalida(saved.getFechaSalida())
