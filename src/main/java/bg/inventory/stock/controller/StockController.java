@@ -24,11 +24,11 @@ public class StockController {
     public ResponseEntity<StockResponse> getStockById(@PathVariable Long id){
         return ResponseEntity.ok(stockService.getById(id));
     }
-    @GetMapping("/all")
+    @GetMapping("/all") //TODO EL STOCK
     public ResponseEntity<List<StockResponse>> getAll(){
         return ResponseEntity.ok(stockService.getAllStock());
     }
-    @GetMapping("/allStock")
+    @GetMapping("/allStock") //TODO EL STOCK ACTIVO
     public ResponseEntity<List<StockResponse>> getAllStock(){
         return ResponseEntity.ok(stockService.findByActivoTrue());
     }
@@ -44,6 +44,10 @@ public class StockController {
     @GetMapping("/idBodega/{idBod}/idProducto/{idProd}")
     public ResponseEntity<StockResponse> getStockByProdBod(@PathVariable Long idBod, @PathVariable Long idProd){
         return ResponseEntity.ok(stockService.getByProdBod(idProd, idBod));
+    }
+    @GetMapping("/obtenerStock/idProducto/{idProd}/idBodega/{idBod}")
+    public ResponseEntity<Integer> obtenerStock(@PathVariable Long idProd, @PathVariable Long idBod){
+        return ResponseEntity.ok(stockService.obtenerStock(idProd, idBod));
     }
     // POST MAPPING's
     @PostMapping("/create")

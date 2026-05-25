@@ -161,4 +161,11 @@ public class StockService {
         stockRepository.save(stock);
         return "Stock inhabilitado correctamente";
     }
+    //Obtener stock
+    public Integer obtenerStock(Long idProd, Long idBod) {
+        return stockRepository
+                .findByIdProdAndIdBod(idProd, idBod)
+                .map(Stock::getCantidad)
+                .orElse(0);
+    }
 }
