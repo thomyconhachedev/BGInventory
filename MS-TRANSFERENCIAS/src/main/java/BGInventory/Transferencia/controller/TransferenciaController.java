@@ -15,7 +15,7 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/transferencias")
+@RequestMapping("/api/v1/transferencias")
 @RequiredArgsConstructor
 public class TransferenciaController {
 
