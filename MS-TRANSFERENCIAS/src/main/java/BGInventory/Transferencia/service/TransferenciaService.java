@@ -29,6 +29,9 @@ public class TransferenciaService {
     @Value("${ms.productos.url}")
     private String msProductosUrl;
 
+    @Value("${ms.bodegas.url}")
+    private String msBodegasURL;
+
     @Value("${internal.api.key}")
     private String internalApiKey;
 
@@ -48,7 +51,7 @@ public class TransferenciaService {
         );
     }
 
-    private TransferenciaResponseDTO mapToDTO(Transferencia t, String productoNombre){
+    private TransferenciaResponseDTO mapToDTOWName(Transferencia t, String productoNombre){
         return new TransferenciaResponseDTO(
                 t.getId(),
                 t.getProductoId(),
@@ -85,7 +88,7 @@ public class TransferenciaService {
     private void validarBodegaExiste(Long bodegaId, String tipo){
         try{
             webClient.get()
-                    .uri("http://localhost:8086/api/v1/bodegas/{id}", bodegaId)
+                    .uri(msBodegasURL + "http://localhost:8086/api/v1/bodegas/{id}", bodegaId)
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -166,7 +169,7 @@ public class TransferenciaService {
 
         Transferencia guardada = transferenciaRepository.save(transferencia);
         log.info("Transferencia creada con id={} en estado PENDIENTE", guardada.getId());
-        return mapToDTO(guardada, producto.getNombre());
+        return mapToDTOWName(guardada, producto.getNombre());
     }
 
     public TransferenciaResponseDTO completar(Long id){
