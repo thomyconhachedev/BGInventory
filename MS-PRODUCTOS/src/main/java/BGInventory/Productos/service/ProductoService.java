@@ -57,7 +57,7 @@ public class ProductoService {
         log.info("Consultando ms-proveedores para validar proveedorId={}", proveedorId);
         try{
             return webClient.get()
-                    .uri(msCategoriasUrl + "/api/v1/proveedores/" + proveedorId)
+                    .uri(msProveedoresUrl + "/api/v1/proveedores/" + proveedorId)
                     .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(ProveedorExternoDTO.class)
