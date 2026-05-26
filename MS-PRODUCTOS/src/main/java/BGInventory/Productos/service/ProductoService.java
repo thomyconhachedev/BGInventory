@@ -31,11 +31,16 @@ public class ProductoService {
     @Value("${ms.proveedores.url}")
     private String msProveedoresUrl;
 
+    @Value("${internal.api.key}")
+    private String internalApiKey;
+
+
     private CategoriaExternaDTO obtenerCategoria(Long categoriaId) {
         log.info("Consultando ms-categorias para validar categoriaId={}", categoriaId);
         try{
             return webClient.get()
-                    .uri(msCategoriasUrl + "/api/categorias/" + categoriaId)
+                    .uri(msCategoriasUrl + "/api/v1/categorias/interno" + categoriaId)
+                    .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(CategoriaExternaDTO.class)
                     .block();
@@ -52,7 +57,8 @@ public class ProductoService {
         log.info("Consultando ms-proveedores para validar proveedorId={}", proveedorId);
         try{
             return webClient.get()
-                    .uri(msCategoriasUrl + "/api/proveedores/" + proveedorId)
+                    .uri(msCategoriasUrl + "/api/v1/proveedores/" + proveedorId)
+                    .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(ProveedorExternoDTO.class)
                     .block();

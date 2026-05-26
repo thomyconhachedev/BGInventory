@@ -15,6 +15,7 @@ public class TransferenciaResponseDTO {
 
     private Long id;
     private Long productoId;
+    private String productoNombre;
     private Long bodegaOrigenId;
     private Long bodegaDestinoId;
     private Integer cantidad;

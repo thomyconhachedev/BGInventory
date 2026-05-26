@@ -6,6 +6,7 @@ import BGInventory.Categoria.service.CategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,40 +14,53 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/categorias")
+@RequestMapping("/api/v1/categorias")
 @RequiredArgsConstructor
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
 
+    @Value("${internal.api.key}")
+    private String internalApiKey;
+
     @GetMapping
     public ResponseEntity<List<CategoriaResponseDTO>> findAll(){
-        log.info("GET /api/categorias");
+        log.info("GET /api/v1/categorias");
         return ResponseEntity.ok().body(categoriaService.findAll());
     }
 
 
     @GetMapping("/raices")
     public ResponseEntity<List<CategoriaResponseDTO>> findAllRaices(){
-        log.info("GET /api/categorias/raices");
+        log.info("GET /api/v1/categorias/raices");
         return ResponseEntity.ok(categoriaService.obtenerRaices());
     }
 
     @GetMapping("/padre/{padreId}")
     public ResponseEntity<List<CategoriaResponseDTO>> findAllPadre(@PathVariable Long padreId){
-        log.info("GET /api/categorias/padre/{}", padreId);
+        log.info("GET /api/v1/categorias/padre/{}", padreId);
         return ResponseEntity.ok(categoriaService.obtenerPorPadre(padreId));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CategoriaResponseDTO> findById(@PathVariable Long id){
-        log.info("GET /api/categorias/{}", id);
+        log.info("GET /api/v1/categorias/{}", id);
+        return ResponseEntity.ok(categoriaService.buscarPorId(id));
+    }
+
+    @GetMapping("/interno/{id}")
+    public ResponseEntity<CategoriaResponseDTO> findByInternoId(@PathVariable Long id, @RequestHeader("X-Internal-Key") String key){
+        log.info("GET /api/v1/categorias/interno/{}", id);
+        if (!key.equals(internalApiKey)) {
+            log.error("X-Internal-Key inválida en GET /interno/{}", id);
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(categoriaService.buscarPorId(id));
     }
 
     @GetMapping("/buscar")
     public ResponseEntity<List<CategoriaResponseDTO>> findByName(@RequestParam String nombre){
-        log.info("GET /api/categorias/buscar/{}", nombre);
+        log.info("GET /api/v1/categorias/buscar/{}", nombre);
         return ResponseEntity.ok(categoriaService.buscarPorNombre(nombre));
     }
 

@@ -1,6 +1,7 @@
 package BGInventory.Transferencia.service;
 
 
+import BGInventory.Transferencia.dto.ProductoExternoDTO;
 import BGInventory.Transferencia.dto.TransferenciaRequestDTO;
 import BGInventory.Transferencia.dto.TransferenciaResponseDTO;
 import BGInventory.Transferencia.model.EstadoTransferencia;
@@ -8,8 +9,10 @@ import BGInventory.Transferencia.model.Transferencia;
 import BGInventory.Transferencia.repository.TransferenciaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,10 +25,19 @@ public class TransferenciaService {
     private final TransferenciaRepository transferenciaRepository;
     private final WebClient webClient;
 
+
+    @Value("${ms.productos.url}")
+    private String msProductosUrl;
+
+    @Value("${internal.api.key}")
+    private String internalApiKey;
+
+
     private TransferenciaResponseDTO mapToDTO(Transferencia transferencia){
         return new TransferenciaResponseDTO(
           transferencia.getId(),
           transferencia.getProductoId(),
+          null,
           transferencia.getBodegaOrigenId(),
           transferencia.getBodegaDestinoId(),
           transferencia.getCantidad(),
@@ -36,24 +48,44 @@ public class TransferenciaService {
         );
     }
 
-    private void validarProductoExistente(Long productoId){
-        try{
-            webClient.get()
-                    .uri("http://localhost:8084/api/productos/{id}", productoId)
+    private TransferenciaResponseDTO mapToDTO(Transferencia t, String productoNombre){
+        return new TransferenciaResponseDTO(
+                t.getId(),
+                t.getProductoId(),
+                productoNombre,
+                t.getBodegaOrigenId(),
+                t.getBodegaDestinoId(),
+                t.getCantidad(),
+                t.getEstado(),
+                t.getObservacion(),
+                t.getFechaCreacion(),
+                t.getFechaActualizacion()
+        );
+    }
+
+    private ProductoExternoDTO obtenerProducto(Long productoId) {
+        log.info("Consultando ms-productos para validar productoId={}", productoId);
+        try {
+            return webClient.get()
+                    .uri(msProductosUrl + "/api/v1/productos/interno/" + productoId)
+                    .header("X-Internal-Key", internalApiKey)
                     .retrieve()
-                    .bodyToMono(Object.class)
+                    .bodyToMono(ProductoExternoDTO.class)
                     .block();
-            log.info("Producto id={} validado correctamente", productoId);
-        } catch (Exception e){
-            log.error("No se pudo validar el producto id={}: {}", productoId, e.getMessage());
-            throw new RuntimeException("No se encontró el producto con id: " + productoId);
+        } catch (WebClientResponseException e) {
+            log.error("Producto no encontrado en ms-productos con id={}", productoId);
+            throw new RuntimeException("Producto no encontrado con id: " + productoId);
+        } catch (Exception e) {
+            log.error("Error al conectar con ms-productos: {}", e.getMessage());
+            throw new RuntimeException("No se pudo conectar con ms-productos. Intente más tarde.");
         }
     }
+
 
     private void validarBodegaExiste(Long bodegaId, String tipo){
         try{
             webClient.get()
-                    .uri("http://localhost:8086/api/bodegas/{id}", bodegaId)
+                    .uri("http://localhost:8086/api/v1/bodegas/{id}", bodegaId)
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -119,7 +151,8 @@ public class TransferenciaService {
             throw new RuntimeException("La bodega origen y destino no pueden ser la misma");
         }
 
-        validarProductoExistente(dto.getProductoId());
+        ProductoExternoDTO producto = obtenerProducto(dto.getProductoId());
+
         validarBodegaExiste(dto.getBodegaOrigenId(), "origen");
         validarBodegaExiste(dto.getBodegaDestinoId(), "destino");
 
@@ -133,7 +166,7 @@ public class TransferenciaService {
 
         Transferencia guardada = transferenciaRepository.save(transferencia);
         log.info("Transferencia creada con id={} en estado PENDIENTE", guardada.getId());
-        return mapToDTO(guardada);
+        return mapToDTO(guardada, producto.getNombre());
     }
 
     public TransferenciaResponseDTO completar(Long id){
