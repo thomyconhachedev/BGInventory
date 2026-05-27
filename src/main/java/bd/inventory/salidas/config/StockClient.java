@@ -4,6 +4,7 @@ import bd.inventory.salidas.dto.request.UpdateStockRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Component
 public class StockClient {
@@ -30,12 +31,7 @@ public class StockClient {
     }
     public int obtenerStock(Long idProd, Long idBod) {
         Integer stock = webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/api/v1/stock")
-                        .queryParam("idProd", idProd)
-                        .queryParam("idBod", idBod)
-                        .build()
-                )
+                .uri("/api/v1/stock/obtenerStock/idProducto/{idProd}/idBodega/{idBod}", idProd, idBod)
                 .header("X-Internal-Key", apiKey)
                 .retrieve()
                 .bodyToMono(Integer.class)
