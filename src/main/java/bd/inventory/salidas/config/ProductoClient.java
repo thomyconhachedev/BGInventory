@@ -1,4 +1,4 @@
-package bd.inventory.salidas.config; // o salidas.config según el MS
+package bd.inventory.salidas.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
