@@ -23,12 +23,11 @@ public class CategoriaController {
     @Value("${internal.api.key}")
     private String internalApiKey;
 
-    @GetMapping
+    @GetMapping("/obtenerCategorias")
     public ResponseEntity<List<CategoriaResponseDTO>> findAll(){
-        log.info("GET /api/v1/categorias");
+        log.info("GET /api/v1/categorias/obtenerCategorias");
         return ResponseEntity.ok().body(categoriaService.findAll());
     }
-
 
     @GetMapping("/raices")
     public ResponseEntity<List<CategoriaResponseDTO>> findAllRaices(){
@@ -42,9 +41,9 @@ public class CategoriaController {
         return ResponseEntity.ok(categoriaService.obtenerPorPadre(padreId));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/buscarId/{id}")
     public ResponseEntity<CategoriaResponseDTO> findById(@PathVariable Long id){
-        log.info("GET /api/v1/categorias/{}", id);
+        log.info("GET /api/v1/categorias/buscarId/{}", id);
         return ResponseEntity.ok(categoriaService.buscarPorId(id));
     }
 
@@ -64,21 +63,21 @@ public class CategoriaController {
         return ResponseEntity.ok(categoriaService.buscarPorNombre(nombre));
     }
 
-    @PostMapping
+    @PostMapping("/crear")
     public ResponseEntity<CategoriaResponseDTO> create(@RequestBody CategoriaRequestDTO dto){
         log.info("POST /api/categorias - nombre: {}", dto.getNombre());
         return ResponseEntity.status(201).body(categoriaService.save(dto));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/actualizarCategoria/{id}")
     public ResponseEntity<CategoriaResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDTO dto){
-        log.info("PUT /api/categorias/{}", id);
+        log.info("PUT /api/v1/categorias/actualizarCategoria/{}", id);
         return ResponseEntity.ok(categoriaService.actualizar(id, dto));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminarCategoria/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id){
-        log.info("DELETE /api/categorias/{}", id);
+        log.info("DELETE /api/v1/categorias/eliminarCategoria/{}", id);
         if (!categoriaService.eliminar(id)){
             return ResponseEntity.notFound().build();
         }

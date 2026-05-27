@@ -25,15 +25,15 @@ public class TransferenciaController {
     @Value("${internal.api.key}")
     private String internalApiKey;
 
-    @GetMapping
+    @GetMapping("/obtenerTransferencias")
     public ResponseEntity<List<TransferenciaResponseDTO>> obtenerTodas() {
-        log.info("GET /api/v1/transferencias");
+        log.info("GET /api/v1/transferencias/obtenerTransferencias");
         return ResponseEntity.ok(transferenciaService.obtenerTodas());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/buscarId/{id}")
     public ResponseEntity<TransferenciaResponseDTO> obtenerPorId(@PathVariable Long id) {
-        log.info("GET /api/v1/transferencias/{}", id);
+        log.info("GET /api/v1/transferencias/buscarId/{}", id);
         return ResponseEntity.ok(transferenciaService.obtenerPorId(id));
     }
 
@@ -61,9 +61,9 @@ public class TransferenciaController {
         return ResponseEntity.ok(transferenciaService.obtenerPorBodegaDestino(bodegaId));
     }
 
-    @PostMapping
+    @PostMapping("/crear")
     public ResponseEntity<TransferenciaResponseDTO> crear (@Valid @RequestBody TransferenciaRequestDTO dto) {
-        log.info("POST /api/v1/transferencias - producto: {}, origen: {}, destino: {}", dto.getProductoId(), dto.getBodegaOrigenId(), dto.getBodegaDestinoId());
+        log.info("POST /api/v1/transferencias/crear - producto: {}, origen: {}, destino: {}", dto.getProductoId(), dto.getBodegaOrigenId(), dto.getBodegaDestinoId());
         return ResponseEntity.status(201).body(transferenciaService.crear(dto));
     }
 
@@ -78,16 +78,15 @@ public class TransferenciaController {
         return ResponseEntity.ok(transferenciaService.obtenerTodas());
     }
 
-
-    @PatchMapping("/{id}/completar")
+    @PatchMapping("/cambiarEstado/{id}/completar")
     public ResponseEntity<TransferenciaResponseDTO> completar(@PathVariable Long id){
-        log.info("PATCH /api/v1/transferencias/{}/completar", id);
+        log.info("PATCH /api/v1/transferencias/cambiarEstado/{}/completar", id);
         return ResponseEntity.ok(transferenciaService.completar(id));
     }
 
-    @PatchMapping("/{id}/cancelar")
+    @PatchMapping("/cambiarEstado/{id}/cancelar")
     public ResponseEntity<TransferenciaResponseDTO> cancelar(@PathVariable Long id){
-        log.info("Patch /api/v1/transferencias/{}/cancelar", id);
+        log.info("Patch /api/v1/transferencias/cambiarEstado/{}/cancelar", id);
         return ResponseEntity.ok(transferenciaService.cancelar(id));
     }
 }

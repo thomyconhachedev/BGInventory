@@ -24,15 +24,15 @@ public class ProveedorController {
     @Value("${internal.api.key}")
     private String internalApiKey;
 
-    @GetMapping
+    @GetMapping("/obtenerProveedores")
     public ResponseEntity<List<ProveedorResponseDTO>> obtenerTodos(){
-        log.info("GET /api/v1/proveedores");
+        log.info("GET /api/v1/proveedores/obtenerProveedores");
         return ResponseEntity.ok(proveedorService.obtenerTodos());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/buscarId/{id}")
     public ResponseEntity<ProveedorResponseDTO> obtenerPorId(@PathVariable Long id){
-        log.info("GET /api/v1/proveedores/{}", id);
+        log.info("GET /api/v1/proveedores/buscarId/{}", id);
         return ResponseEntity.ok(proveedorService.obtenerProveedorPorId(id));
     }
 
@@ -58,21 +58,21 @@ public class ProveedorController {
         return ResponseEntity.ok(proveedorService.obtenerProveedorPorId(id));
     }
 
-    @PostMapping
+    @PostMapping("/crear")
     public ResponseEntity<ProveedorResponseDTO> crear(@Valid @RequestBody ProveedorRequestDTO dto){
         log.info("POST /api/v1/proveedores - nombre: {}", dto.getNombre());
         return ResponseEntity.status(201).body(proveedorService.crear(dto));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/actualizar/{id}")
     public ResponseEntity<ProveedorResponseDTO> actualizar(@PathVariable Long id, @Valid @RequestBody ProveedorRequestDTO dto){
-        log.info("PUT /api/v1/proveedores/{}", id);
+        log.info("PUT /api/v1/proveedores/actualizar/{}", id);
         return ResponseEntity.ok(proveedorService.actualizar(id,dto));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminarProveedor/{id}")
     public ResponseEntity<ProveedorResponseDTO> eliminar(@PathVariable Long id){
-        log.info("DELETE /api/v1/proveedores/{}", id);
+        log.info("DELETE /api/v1/proveedores/eliminarProveedor/{}", id);
         proveedorService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

@@ -24,16 +24,15 @@ public class ProductoController {
     @Value("${internal.api.key}")
     private String internalApiKey;
 
-    @GetMapping
+    @GetMapping("/obtenerProductos")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerTodos(){
-        log.info("GET /api/v1/productos");
+        log.info("GET /api/v1/productos/obtenerProductos");
         return  ResponseEntity.ok(productoService.obtenerTodos());
     }
 
-
-    @GetMapping("/{id}")
+    @GetMapping("/buscarId/{id}")
     public ResponseEntity<ProductoResponseDTO> obtenerPorId(@PathVariable Long id){
-        log.info("GET /api/v1/productos/{}", id);
+        log.info("GET /api/v1/productos/buscarId/{}", id);
         return  ResponseEntity.ok(productoService.obtenerPorId(id));
     }
 
@@ -56,17 +55,17 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.obtenerPorCategoria(proveedorId));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/actualizar/{id}")
     public ResponseEntity<ProductoResponseDTO> actualizar(
             @PathVariable Long id,
             @Valid @RequestBody ProductoRequestDTO dto){
-        log.info("PUT /api/v1/productos/{}", id);
+        log.info("PUT /api/v1/productos/actualizar/{}", id);
         return ResponseEntity.ok(productoService.actualizar(dto, id));
     }
 
-    @PostMapping
+    @PostMapping("/crear")
     public ResponseEntity<ProductoResponseDTO> crear(@Valid @RequestBody ProductoRequestDTO dto){
-        log.info("POST /api/v1/productos - nombre: {}", dto.getNombre());
+        log.info("POST /api/v1/productos/crear - nombre: {}", dto.getNombre());
         return ResponseEntity.status(201).body(productoService.crear(dto));
     }
 
@@ -80,9 +79,9 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.obtenerPorId(id));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/eliminarProducto/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id){
-        log.info("DELETE /api/v1/productos/{}", id);
+        log.info("DELETE /api/v1/productos/eliminarProducto/{}", id);
         productoService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
