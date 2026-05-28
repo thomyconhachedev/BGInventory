@@ -132,8 +132,8 @@ public class TransferenciaService {
     }
 
     public List<TransferenciaResponseDTO> obtenerPorBodegaOrigen(Long bodegaId){
-        log.info("Listando trasferencia de bodega destino id={}", bodegaId);
-        return transferenciaRepository.findByBodegaDestinoId(bodegaId)
+        log.info("Listando transferencia de bodega destino id={}", bodegaId);
+        return transferenciaRepository.findByBodegaOrigenId(bodegaId)
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
