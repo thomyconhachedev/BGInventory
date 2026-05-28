@@ -39,7 +39,7 @@ public class ProductoService {
         log.info("Consultando ms-categorias para validar categoriaId={}", categoriaId);
         try{
             return webClient.get()
-                    .uri(msCategoriasUrl + "/api/v1/categorias/interno" + categoriaId)
+                    .uri(msCategoriasUrl + "/api/v1/categorias/buscarId/" + categoriaId)
                     .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(CategoriaExternaDTO.class)
@@ -57,7 +57,7 @@ public class ProductoService {
         log.info("Consultando ms-proveedores para validar proveedorId={}", proveedorId);
         try{
             return webClient.get()
-                    .uri(msProveedoresUrl + "/api/v1/proveedores/" + proveedorId)
+                    .uri(msProveedoresUrl + "/api/v1/proveedores/buscarId/" + proveedorId)
                     .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(ProveedorExternoDTO.class)
