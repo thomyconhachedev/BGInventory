@@ -32,10 +32,10 @@ public class UserService {
     public UserResponse createUser(CreateUserRequest request){
         log.info("Creando usuario con email: {}", request.getEmail());
 
-        userRepository.findUsersByEmail(request.getEmail()).orElseThrow(() -> {
+        if (userRepository.findUsersByEmail(request.getEmail()).isPresent()){
             log.warn("Usuario con email: {} ya existe.", request.getEmail());
-            return new EmailDuplicadoException(request.getEmail());
-        });
+            throw new EmailDuplicadoException(request.getEmail());
+        }
 
         Users user = Users.builder()
                 .username(request.getUsername())
@@ -97,7 +97,7 @@ public class UserService {
 
         Users user = userRepository.findUsersByEmail(email).orElseThrow(() -> {
             log.warn("Usuario no encontrado con email: {}", email);
-            return new RuntimeException("Email no encontrado.");
+            return new UsuarioNotFoundException(email);
         });
         return UserResponse.builder()
                 .id(user.getId())
