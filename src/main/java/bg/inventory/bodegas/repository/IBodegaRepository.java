@@ -21,4 +21,6 @@ public interface IBodegaRepository extends JpaRepository<Bodega, Long> {
             nativeQuery = true
     )
     List<Bodega> findAllActive();
+
+    Optional<Bodega> findByNombreBod(String nombreBod);
 }
