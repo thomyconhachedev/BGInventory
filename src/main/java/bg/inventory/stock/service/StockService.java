@@ -166,6 +166,6 @@ public class StockService {
         return stockRepository
                 .findByIdProdAndIdBod(idProd, idBod)
                 .map(Stock::getCantidad)
-                .orElse(0);
+                .orElseThrow(() -> new StockNotFoundException(idProd, idBod));
     }
 }
