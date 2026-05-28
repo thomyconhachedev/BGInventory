@@ -27,7 +27,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${rutas.publicas}")
+    @Value("#{'${rutas.publicas}'.split(',')}")
     private String[] rutasPublicas;
 
     @Override
@@ -36,7 +36,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
         // si es ruta pública deja pasar sin validar
         for (String ruta : rutasPublicas) {
-            if (path.startsWith(ruta)) {
+            if (path.startsWith(ruta.trim())) {
                 return chain.filter(exchange);
             }
         }
