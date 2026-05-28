@@ -1,8 +1,5 @@
 package bd.inventory.salidas.service;
 
-import bd.inventory.salidas.config.BodegasClient;
-import bd.inventory.salidas.config.ProductoClient;
-import bd.inventory.salidas.config.ProveedoresClient;
 import bd.inventory.salidas.config.StockClient;
 import bd.inventory.salidas.dto.request.CreateSalidaRequest;
 import bd.inventory.salidas.dto.request.UpdateStockRequest;
@@ -25,32 +22,11 @@ public class SalidaService {
 
     private final ISalidaRepository salidaRepository;
     private final StockClient stockClient;
-    private final BodegasClient bodegasClient;
-    private final ProductoClient productoClient;
-    private final ProveedoresClient proveedoresClient;
 
     //Crear salida
     @Transactional
     public SalidaResponse crearSalida(CreateSalidaRequest request){
         log.info("Registrando salida | producto: {} | bodega: {} | cantidad: {}", request.getIdProd(), request.getIdBod(), request.getCantidadSalida());
-
-        if (!bodegasClient.buscarBodega(request.getIdBod())) {
-            throw new RuntimeException(
-                    "Bodega no encontrada con id: " + request.getIdBod()
-            );
-        }
-
-        if (!productoClient.buscarProducto(request.getIdProd())) {
-            throw new RuntimeException(
-                    "Producto no encontrado con id: " + request.getIdProd()
-            );
-        }
-
-        if (!proveedoresClient.buscarProveedor(request.getIdProv())) {
-            throw new RuntimeException(
-                    "Proveedor no encontrado con id: " + request.getIdProv()
-            );
-        }
 
         int stockActual = stockClient.obtenerStock(
                 request.getIdProd(),
