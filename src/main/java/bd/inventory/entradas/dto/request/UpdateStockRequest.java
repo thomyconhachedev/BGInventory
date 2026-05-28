@@ -1,7 +1,6 @@
 package bd.inventory.entradas.dto.request;
 
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +16,5 @@ public class UpdateStockRequest {
     @NotNull
     private Long idBod;
     @NotNull
-    @Positive
     private Integer delta;
 }

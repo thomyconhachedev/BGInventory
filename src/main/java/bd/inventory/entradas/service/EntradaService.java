@@ -28,7 +28,6 @@ public class EntradaService {
     public EntradaResponse crearEntrada(CreateEntradaRequest request) {
         log.info("Registrando nueva entrada | producto: {} | bodega: {} | cantidad: {}", request.getIdProd(), request.getIdBod(), request.getCantidadEntrada());
         log.info("Validando datos de la petición.");
-        validarExistencias(request);
         Entrada entrada = Entrada.builder()
                 .fechaEntrada(String.valueOf(LocalDateTime.now()))
                 .cantidadEntrada(request.getCantidadEntrada())
@@ -153,25 +152,5 @@ public class EntradaService {
         entradaRepository.removeByIdEntrada(id);
         log.info("Entrada eliminada y stock revertido correctamente | idEntrada: {}", id);
         return "Entrada eliminada correctamente";
-    }
-    private void validarExistencias(CreateEntradaRequest request) {
-
-        if (!stockClient.buscarBodega(request.getIdBod())) {
-            throw new RuntimeException(
-                    "Bodega no encontrada con id: " + request.getIdBod()
-            );
-        }
-
-        if (!stockClient.buscarProducto(request.getIdProd())) {
-            throw new RuntimeException(
-                    "Producto no encontrado con id: " + request.getIdProd()
-            );
-        }
-
-        if (!stockClient.buscarProveedor(request.getIdProv())) {
-            throw new RuntimeException(
-                    "Proveedor no encontrado con id: " + request.getIdProv()
-            );
-        }
     }
 }
