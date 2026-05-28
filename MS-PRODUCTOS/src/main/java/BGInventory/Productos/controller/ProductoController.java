@@ -52,7 +52,7 @@ public class ProductoController {
     @GetMapping("/proveedor/{proveedorId}")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerPorProveedor(@PathVariable Long proveedorId){
         log.info("GET /api/v1/productos/proveedor/{}", proveedorId);
-        return ResponseEntity.ok(productoService.obtenerPorCategoria(proveedorId));
+        return ResponseEntity.ok(productoService.obtenerPorProveedor(proveedorId));
     }
 
     @PutMapping("/actualizar/{id}")

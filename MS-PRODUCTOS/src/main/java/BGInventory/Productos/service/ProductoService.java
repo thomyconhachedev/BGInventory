@@ -130,6 +130,14 @@ public class ProductoService {
                 .collect(Collectors.toList());
     }
 
+    public List<ProductoResponseDTO> obtenerPorProveedor(Long proveedorId){
+        log.info("Listando productos de categoriaId={}", proveedorId);
+        return productoRepository.findByProveedorIdAndActivoTrue(proveedorId)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
     public List<ProductoResponseDTO> buscarPorNombre(String nombre){
         log.info("Buscando productos con nokmbre que contenga: {}", nombre);
         return productoRepository.findByNombreContainingIgnoreCaseAndActivoTrue(nombre)
