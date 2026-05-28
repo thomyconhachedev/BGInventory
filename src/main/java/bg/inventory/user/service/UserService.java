@@ -160,7 +160,7 @@ public class UserService {
     }
     public String deleteUser(Long id){
         log.info("Eliminando usuario con id: {}", id);
-        Users user = userRepository.findById(id).orElseThrow(() -> {
+        userRepository.findById(id).orElseThrow(() -> {
             log.warn("No se pudo eliminar. Usuario no encontrado | id: {}", id);
             return new UsuarioNotFoundException(id);
         });
