@@ -88,7 +88,8 @@ public class TransferenciaService {
     private void validarBodegaExiste(Long bodegaId, String tipo){
         try{
             webClient.get()
-                    .uri(msBodegasURL + "http://localhost:8086/api/v1/bodegas/{id}", bodegaId)
+                    .uri(msBodegasURL + "/api/v1/bodegas/id/{bodegaId}", bodegaId)
+                    .header("X-Internal-Key", internalApiKey)
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
