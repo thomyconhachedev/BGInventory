@@ -118,7 +118,7 @@ public class ProductoService {
     public ProductoResponseDTO obtenerPorId(Long id){
         log.info("Buscando producto con id={}", id);
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id={} " + id));
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: {} " + id));
         return mapToDTO(producto);
     }
 
@@ -139,7 +139,7 @@ public class ProductoService {
     }
 
     public List<ProductoResponseDTO> buscarPorNombre(String nombre){
-        log.info("Buscando productos con nokmbre que contenga: {}", nombre);
+        log.info("Buscando productos con nombre que contenga: {}", nombre);
         return productoRepository.findByNombreContainingIgnoreCaseAndActivoTrue(nombre)
                 .stream()
                 .map(this::mapToDTO)

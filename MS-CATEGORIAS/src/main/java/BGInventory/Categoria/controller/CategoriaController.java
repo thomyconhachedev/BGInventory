@@ -64,7 +64,7 @@ public class CategoriaController {
     }
 
     @PostMapping("/crear")
-    public ResponseEntity<CategoriaResponseDTO> create(@RequestBody CategoriaRequestDTO dto){
+    public ResponseEntity<CategoriaResponseDTO> create(@Valid @RequestBody CategoriaRequestDTO dto){
         log.info("POST /api/categorias - nombre: {}", dto.getNombre());
         return ResponseEntity.status(201).body(categoriaService.save(dto));
     }

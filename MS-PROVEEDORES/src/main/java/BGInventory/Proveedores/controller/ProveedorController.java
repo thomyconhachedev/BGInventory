@@ -71,7 +71,7 @@ public class ProveedorController {
     }
 
     @DeleteMapping("/eliminarProveedor/{id}")
-    public ResponseEntity<ProveedorResponseDTO> eliminar(@PathVariable Long id){
+    public ResponseEntity<Void> eliminar(@PathVariable Long id){
         log.info("DELETE /api/v1/proveedores/eliminarProveedor/{}", id);
         proveedorService.eliminar(id);
         return ResponseEntity.noContent().build();

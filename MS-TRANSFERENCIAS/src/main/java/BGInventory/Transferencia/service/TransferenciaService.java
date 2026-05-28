@@ -116,7 +116,7 @@ public class TransferenciaService {
     }
 
     public List<TransferenciaResponseDTO> obtenerPorEstado(EstadoTransferencia estado){
-        log.info("Listadno transferencias con estado={}", estado);
+        log.info("Listando transferencias con estado={}", estado);
         return transferenciaRepository.findByEstado(estado)
                 .stream()
                 .map(this::mapToDTO)
@@ -187,7 +187,7 @@ public class TransferenciaService {
     }
 
     public TransferenciaResponseDTO cancelar(Long id){
-        log.info("Cancelada transferencia id={}", id);
+        log.info("Transferencia cancelada con id={}", id);
         Transferencia transferencia = transferenciaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Transferencia no encontrada con id: " + id));
 
