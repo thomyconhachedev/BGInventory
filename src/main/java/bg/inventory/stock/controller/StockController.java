@@ -20,9 +20,13 @@ public class StockController {
     private final StockService stockService;
 
     // GET MAPPING's
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}") //BUSCA TODOS LOS ID ESTE ACTIVO O NO.
     public ResponseEntity<StockResponse> getStockById(@PathVariable Long id){
         return ResponseEntity.ok(stockService.getById(id));
+    }
+    @GetMapping("/buscarId/{id}")
+    public ResponseEntity<StockResponse> getStockByIdActivo(@PathVariable Long id){
+        return ResponseEntity.ok(stockService.getByIdActivo(id));
     }
     @GetMapping("/all") //TODO EL STOCK
     public ResponseEntity<List<StockResponse>> getAll(){

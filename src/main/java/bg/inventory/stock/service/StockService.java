@@ -1,7 +1,11 @@
 package bg.inventory.stock.service;
 
+import bg.inventory.stock.config.BodegaClient;
+import bg.inventory.stock.config.ProductoClient;
 import bg.inventory.stock.dto.request.CreateStockRequest;
 import bg.inventory.stock.dto.response.StockResponse;
+import bg.inventory.stock.exception.BodegaNotFoundException;
+import bg.inventory.stock.exception.ProductoNotFoundException;
 import bg.inventory.stock.exception.StockInsuficienteException;
 import bg.inventory.stock.exception.StockNotFoundException;
 import bg.inventory.stock.model.Stock;
@@ -20,13 +24,24 @@ import java.util.stream.Collectors;
 public class StockService {
 
     private final IStockRepository stockRepository;
+    private final ProductoClient productoClient;
+    private final BodegaClient bodegaClient;
+
     // Crear stock
     public StockResponse createStock(CreateStockRequest request){
+        log.info("Creando nuevo stock.");
         if(stockRepository.existsByIdProdAndIdBod(request.getIdProd(), request.getIdBod())){
             log.warn("Intento de registro de stock con combinacion de id's ya existente.");
             throw new RuntimeException("Ya existe stock para este producto en esta bodega.");
         }
-        log.info("Creando nuevo stock.");
+        if(!productoClient.existeProductoId(request.getIdProd())){
+            log.warn("Producto con id {}, no existe.", request.getIdProd());
+            throw new ProductoNotFoundException(request.getIdProd());
+        }
+        if(!bodegaClient.existeBodegaId(request.getIdBod())){
+            log.warn("Bodega con id {}, no existe.", request.getIdBod());
+            throw new BodegaNotFoundException(request.getIdBod());
+        }
         Stock stock = Stock.builder()
                 .cantidad(request.getCantidad())
                 .idProd(request.getIdProd())
@@ -83,6 +98,21 @@ public class StockService {
                 .cantidad(stock.getCantidad())
                 .idProd(stock.getIdProd())
                 .idBod(stock.getIdBod())
+                .activo(stock.getActivo())
+                .build();
+    }
+    public StockResponse getByIdActivo(Long id){
+        log.info("Buscando stock con id: {}.", id);
+        Stock stock = stockRepository.findByIdAndActivoTrue(id).orElseThrow(() -> {
+            log.warn("Stock no encontrado con el id: {}", id);
+            return new StockNotFoundException(id);
+        });
+        return StockResponse.builder()
+                .id(stock.getId())
+                .cantidad(stock.getCantidad())
+                .idProd(stock.getIdProd())
+                .idBod(stock.getIdBod())
+                .activo(stock.getActivo())
                 .build();
     }
     // Stock por producto
