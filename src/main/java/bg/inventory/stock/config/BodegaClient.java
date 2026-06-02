@@ -21,20 +21,15 @@ public class BodegaClient {
 
     public boolean existeBodegaId(Long id){
         try {
-            Object prod = webClient.get()
-                    .uri("/api/v1/bodegas/obtenerId/" + id)
+            webClient.get()
+                    .uri("/api/v1/bodegas//buscarId/{id}", id)
                     .header("X-Internal-Key", apiKey)
                     .retrieve()
-                    .onStatus(
-                            status -> status.value() == 404,
-                            clientResponse -> Mono.error(new RuntimeException("No encontrado"))
-                    )
-                    .bodyToMono(Object.class)
+                    .toBodilessEntity()
                     .block();
             return true;
         }catch(Exception e){
             return false;
         }
     }
-
 }

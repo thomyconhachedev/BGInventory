@@ -4,10 +4,7 @@ import bg.inventory.stock.config.BodegaClient;
 import bg.inventory.stock.config.ProductoClient;
 import bg.inventory.stock.dto.request.CreateStockRequest;
 import bg.inventory.stock.dto.response.StockResponse;
-import bg.inventory.stock.exception.BodegaNotFoundException;
-import bg.inventory.stock.exception.ProductoNotFoundException;
-import bg.inventory.stock.exception.StockInsuficienteException;
-import bg.inventory.stock.exception.StockNotFoundException;
+import bg.inventory.stock.exception.*;
 import bg.inventory.stock.model.Stock;
 import bg.inventory.stock.repository.IStockRepository;
 import jakarta.transaction.Transactional;
@@ -30,10 +27,6 @@ public class StockService {
     // Crear stock
     public StockResponse createStock(CreateStockRequest request){
         log.info("Creando nuevo stock.");
-        if(stockRepository.existsByIdProdAndIdBod(request.getIdProd(), request.getIdBod())){
-            log.warn("Intento de registro de stock con combinacion de id's ya existente.");
-            throw new RuntimeException("Ya existe stock para este producto en esta bodega.");
-        }
         if(!productoClient.existeProductoId(request.getIdProd())){
             log.warn("Producto con id {}, no existe.", request.getIdProd());
             throw new ProductoNotFoundException(request.getIdProd());
@@ -41,6 +34,10 @@ public class StockService {
         if(!bodegaClient.existeBodegaId(request.getIdBod())){
             log.warn("Bodega con id {}, no existe.", request.getIdBod());
             throw new BodegaNotFoundException(request.getIdBod());
+        }
+        if(stockRepository.existsByIdProdAndIdBod(request.getIdProd(), request.getIdBod())){
+            log.warn("Intento de registro de stock con combinacion de id's ya existente.");
+            throw new CombinacionExistenteException(request.getIdBod(), request.getIdProd());
         }
         Stock stock = Stock.builder()
                 .cantidad(request.getCantidad())

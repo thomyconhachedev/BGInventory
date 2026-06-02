@@ -95,4 +95,16 @@ public class GlobalExceptionHandler{
                         LocalDateTime.now()
                 ));
     }
+    @ExceptionHandler(CombinacionExistenteException.class)
+    public ResponseEntity<ErrorResponse> handleCombinacionExistente(
+            CombinacionExistenteException ex,
+            HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        409,
+                        ex.getMessage(),
+                        request.getRequestURI(),
+                        LocalDateTime.now()
+                ));
+    }
 }

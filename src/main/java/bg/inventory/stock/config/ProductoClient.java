@@ -3,7 +3,6 @@ package bg.inventory.stock.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 @Component
 public class ProductoClient {
@@ -15,24 +14,21 @@ public class ProductoClient {
 
     public ProductoClient(WebClient.Builder builder){
         this.webClient = builder
-                .baseUrl("http://localhost:8087")
+                .baseUrl("http://localhost:8084")
                 .build();
     }
 
-    public boolean existeProductoId(Long id){
+    public boolean existeProductoId(Long id) {
         try {
-            Object prod = webClient.get()
-                    .uri("/api/v1/productos/obtenerId/" + id)
+            webClient.get()
+                    .uri("/api/v1/productos/buscarId/{id}", id)
                     .header("X-Internal-Key", apiKey)
                     .retrieve()
-                    .onStatus(
-                            status -> status.value() == 404,
-                            clientResponse -> Mono.error(new RuntimeException("No encontrado"))
-                    )
-                    .bodyToMono(Object.class)
+                    .toBodilessEntity()
                     .block();
             return true;
-        }catch(Exception e){
+
+        } catch (Exception e) {
             return false;
         }
     }
