@@ -42,7 +42,7 @@ public class UserController{
     @GetMapping("/internal/email/{email}")
     public ResponseEntity<UserInternalResponse> getByEmailInternal(@PathVariable String email, @RequestHeader("X-Internal-Key") String key){
         if (!key.equals(internalApiKey)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(userService.getByEmailInternal(email));
     }
