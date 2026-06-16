@@ -86,4 +86,8 @@ public class AuthService {
         log.info("Registro completado correctamente para el usuario: {}", request.getUsername());
         return AuthResponse.builder().token(token).build();
     }
+    public UserClientResponse getInfoAcc(String email){
+        UserClientResponse user = userClient.getUserByEmail(email);
+        return user;
+    }
 }

@@ -51,10 +51,10 @@ public class JwtService {
 
     private Claims getAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getKey())        // reemplaza setSigningKey()
+                .verifyWith(getKey())
                 .build()
-                .parseSignedClaims(token)    // reemplaza parseClaimsJws()
-                .getPayload();               // reemplaza getBody()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     public <T> T getClaim(String token, Function<Claims, T> claimsResolver){
