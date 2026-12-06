@@ -1,0 +1,55 @@
+# === Java / Maven ===
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# === IntelliJ IDEA ===
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# === Eclipse ===
+.classpath
+.project
+.settings/
+.factorypath
+
+# === VS Code ===
+.vscode/
+
+# === NetBeans ===
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# === Spring Boot ===
+.gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.springBeans
+.sts4-cache
+.apt_generated
+
+# === Logs ===
+*.log
+logs/
+
+# === SO ===
+.DS_Store
+Thumbs.db
+
+# === Credenciales y entorno local (NO commitear) ===
+# Cada microservicio debe usar application-example.properties como plantilla.
+src/main/resources/application.properties
+**/src/main/resources/application-local.properties
+.env
+.env.*
