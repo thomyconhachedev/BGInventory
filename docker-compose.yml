@@ -20,7 +20,7 @@ x-backend: &backend
     DB_PASSWORD: ${DB_PASSWORD:-Duocuc12345.}
     JWT_SECRET: ${JWT_SECRET:-yQQgVN0r2KFZNgYbupzdCLGIY6mswxHP3m7Oy7mVjIs=}
     INTERNAL_API_KEY: ${INTERNAL_API_KEY:-IfluqcUfuAA4fo68j5c2lzg9NttyVvg0e64GAcJZ3Aw=}
-    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    CORS_ORIGINS: ${CORS_ORIGINS:-*}
     JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xmx512m}
   depends_on:
     db:
