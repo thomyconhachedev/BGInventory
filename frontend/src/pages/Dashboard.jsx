@@ -66,14 +66,15 @@ export default function Dashboard() {
   }, [toast]);
 
   const loadCatalogs = useCallback(async () => {
+    const asArray = (v) => (Array.isArray(v) ? v : []);
     const [cats, provs, bods] = await Promise.allSettled([
       categoriasService.list(),
       proveedoresService.list(),
       bodegasService.listActive(),
     ]);
-    if (cats.status === 'fulfilled') setCategorias(cats.value);
-    if (provs.status === 'fulfilled') setProveedores(provs.value);
-    if (bods.status === 'fulfilled') setBodegas(bods.value);
+    if (cats.status === 'fulfilled') setCategorias(asArray(cats.value));
+    if (provs.status === 'fulfilled') setProveedores(asArray(provs.value));
+    if (bods.status === 'fulfilled') setBodegas(asArray(bods.value));
   }, []);
 
   const refresh = useCallback(async () => {

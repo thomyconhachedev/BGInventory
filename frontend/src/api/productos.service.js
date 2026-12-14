@@ -9,6 +9,11 @@ import api from './client';
 export const unwrap = (data) => {
   if (Array.isArray(data)) return data;
   if (data && Array.isArray(data.content)) return data.content;
+  // Spring HATEOAS: { _embedded: { <nombreLista>: [...] }, _links }
+  if (data && data._embedded && typeof data._embedded === 'object') {
+    const lista = Object.values(data._embedded).find(Array.isArray);
+    return lista || [];
+  }
   if (data && typeof data === 'object') {
     const { _links, ...rest } = data;
     return rest;
