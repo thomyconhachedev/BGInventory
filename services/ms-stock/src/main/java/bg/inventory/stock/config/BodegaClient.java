@@ -13,9 +13,10 @@ public class BodegaClient {
 
     private final WebClient webClient;
 
-    public BodegaClient(WebClient.Builder builder){
+    public BodegaClient(WebClient.Builder builder,
+                        @Value("${ms.bodegas.url:http://localhost:8086}") String bodegasUrl){
         this.webClient = builder
-                .baseUrl("http://localhost:8086")
+                .baseUrl(bodegasUrl)
                 .build();
     }
 

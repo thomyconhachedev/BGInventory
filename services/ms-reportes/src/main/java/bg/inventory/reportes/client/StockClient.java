@@ -15,9 +15,10 @@ public class StockClient {
 
     private final WebClient webClient;
 
-    public StockClient(WebClient.Builder builder) {
+    public StockClient(WebClient.Builder builder,
+                       @Value("${ms.stock.url:http://localhost:8083}") String stockUrl) {
         this.webClient = builder
-                .baseUrl("http://localhost:8083")
+                .baseUrl(stockUrl)
                 .build();
     }
     public List<ReporteStockResponse> reporteStock() {

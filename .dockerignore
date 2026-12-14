@@ -1,0 +1,7 @@
+.git
+.idea
+.vscode
+**/target/
+**/*.iml
+node_modules
+*.log

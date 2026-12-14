@@ -1,0 +1,209 @@
+# ============================================================
+# BGInventory — Docker Compose
+# Levanta: MySQL + 11 microservicios + API Gateway + Frontend
+#
+# Uso:
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Swagger:  http://localhost:8080/swagger-ui.html
+# Frontend: http://localhost:3000
+# ============================================================
+
+# --- Plantilla reutilizada por todos los servicios Java ---
+x-backend: &backend
+  restart: unless-stopped
+  environment: &backend-env
+    # Carga deploy/config/<servicio>/application.properties con prioridad máxima
+    SPRING_CONFIG_ADDITIONAL_LOCATION: "file:/config/"
+    DB_HOST: db
+    DB_PASSWORD: ${DB_PASSWORD:-Duocuc12345.}
+    JWT_SECRET: ${JWT_SECRET:-yQQgVN0r2KFZNgYbupzdCLGIY6mswxHP3m7Oy7mVjIs=}
+    INTERNAL_API_KEY: ${INTERNAL_API_KEY:-IfluqcUfuAA4fo68j5c2lzg9NttyVvg0e64GAcJZ3Aw=}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xmx512m}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+
+  # ---------------------------------------------------------
+  # Base de datos (11 bases, una por microservicio)
+  # ---------------------------------------------------------
+  db:
+    image: mysql:8.4
+    container_name: bginventory-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Duocuc12345.}
+      TZ: America/Santiago
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/db/init:/docker-entrypoint-initdb.d:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  # ---------------------------------------------------------
+  # API Gateway (único puerto expuesto del backend)
+  # ---------------------------------------------------------
+  api-gateway:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./deploy/config/api-gateway:/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      ms-auth:
+        condition: service_started
+      ms-usuarios:
+        condition: service_started
+      ms-stock:
+        condition: service_started
+      ms-productos:
+        condition: service_started
+      ms-categorias:
+        condition: service_started
+      ms-bodegas:
+        condition: service_started
+      ms-proveedores:
+        condition: service_started
+      ms-entradas:
+        condition: service_started
+      ms-salidas:
+        condition: service_started
+      ms-transferencias:
+        condition: service_started
+      ms-reportes:
+        condition: service_started
+
+  # ---------------------------------------------------------
+  # Microservicios (comunicación interna por nombre de servicio)
+  # ---------------------------------------------------------
+  ms-auth:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-auth/Dockerfile
+    container_name: ms-auth
+    volumes:
+      - ./deploy/config/ms-auth:/config:ro
+
+  ms-usuarios:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-usuarios/Dockerfile
+    container_name: ms-usuarios
+    volumes:
+      - ./deploy/config/ms-usuarios:/config:ro
+
+  ms-stock:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-stock/Dockerfile
+    container_name: ms-stock
+    volumes:
+      - ./deploy/config/ms-stock:/config:ro
+
+  ms-productos:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-productos/Dockerfile
+    container_name: ms-productos
+    volumes:
+      - ./deploy/config/ms-productos:/config:ro
+
+  ms-categorias:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-categorias/Dockerfile
+    container_name: ms-categorias
+    volumes:
+      - ./deploy/config/ms-categorias:/config:ro
+
+  ms-bodegas:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-bodegas/Dockerfile
+    container_name: ms-bodegas
+    volumes:
+      - ./deploy/config/ms-bodegas:/config:ro
+
+  ms-proveedores:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-proveedores/Dockerfile
+    container_name: ms-proveedores
+    volumes:
+      - ./deploy/config/ms-proveedores:/config:ro
+
+  ms-entradas:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-entradas/Dockerfile
+    container_name: ms-entradas
+    volumes:
+      - ./deploy/config/ms-entradas:/config:ro
+
+  ms-salidas:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-salidas/Dockerfile
+    container_name: ms-salidas
+    volumes:
+      - ./deploy/config/ms-salidas:/config:ro
+
+  ms-transferencias:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-transferencias/Dockerfile
+    container_name: ms-transferencias
+    volumes:
+      - ./deploy/config/ms-transferencias:/config:ro
+
+  ms-reportes:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: services/ms-reportes/Dockerfile
+    container_name: ms-reportes
+    volumes:
+      - ./deploy/config/ms-reportes:/config:ro
+
+  # ---------------------------------------------------------
+  # Frontend — pega tu build en frontend/dist/ (ver README)
+  # ---------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+    container_name: bginventory-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  mysql-data:

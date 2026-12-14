@@ -12,9 +12,10 @@ public class ProductoClient {
 
     private final WebClient webClient;
 
-    public ProductoClient(WebClient.Builder builder){
+    public ProductoClient(WebClient.Builder builder,
+                          @Value("${ms.productos.url:http://localhost:8084}") String productosUrl){
         this.webClient = builder
-                .baseUrl("http://localhost:8084")
+                .baseUrl(productosUrl)
                 .build();
     }
 

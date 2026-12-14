@@ -17,9 +17,10 @@ public class UserClient {
     private final RestClient restClient;
 
 
-    public UserClient(RestClient.Builder builder){
+    public UserClient(RestClient.Builder builder,
+                      @Value("${ms.usuarios.url:http://localhost:8082}") String usuariosUrl){
         this.restClient = builder
-                .baseUrl("http://localhost:8082")
+                .baseUrl(usuariosUrl)
                 .build();
     }
 

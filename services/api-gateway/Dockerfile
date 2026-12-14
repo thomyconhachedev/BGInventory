@@ -1,0 +1,15 @@
+# ---------- Build ----------
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY services/api-gateway/pom.xml ./pom.xml
+COPY services/api-gateway/src ./src
+RUN mvn -B -DskipTests package
+RUN JAR=$(ls target/*.jar | head -n 1) && cp "$JAR" /app/app.jar
+
+# ---------- Runtime ----------
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+ENV JAVA_TOOL_OPTIONS="-Xmx512m"
+COPY --from=build /app/app.jar ./app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

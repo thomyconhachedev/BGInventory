@@ -203,6 +203,27 @@ docker build -t bginventory/apigateway:latest .
 docker run -p 8080:8080 bginventory/apigateway:latest
 ```
 
+### Ejecución con Docker Compose (todo el sistema)
+
+Levanta **MySQL + los 11 microservicios + API Gateway + frontend** de una sola vez:
+
+```bash
+cp .env.example .env        # revisa contraseñas, JWT_SECRET, heap JVM
+docker compose up -d --build
+```
+
+| Recurso | URL |
+|---|---|
+| Swagger agregado | `http://localhost:8080/swagger-ui.html` |
+| API Gateway | `http://localhost:8080/api/v1/...` |
+| Frontend | `http://localhost:3000` |
+| MySQL (solo local) | `127.0.0.1:3306` |
+
+- Configuración por servicio: `deploy/config/<servicio>/application.properties`
+- Inicialización de la BD: `deploy/db/init/01-init.sql` (11 bases, una por microservicio)
+- Frontend integrado en `frontend/` (React + Vite): lo construye el propio compose
+- Guía completa de despliegue en AWS: [`deploy/EC2-REQUISITOS.md`](deploy/EC2-REQUISITOS.md)
+
 ### Despliegue remoto
 
 Los microservicios están desplegados utilizando una base de datos MySQL en una instancia **AWS EC2** (`44.218.8.19`). Cada servicio se conecta automáticamente a su base de datos correspondiente mediante la configuración en `application.properties`.

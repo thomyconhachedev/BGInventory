@@ -14,9 +14,10 @@ public class EntradaClient {
     private String apiKey;
     private final WebClient webClient;
 
-    public EntradaClient(WebClient.Builder builder) {
+    public EntradaClient(WebClient.Builder builder,
+                         @Value("${ms.entradas.url:http://localhost:8088}") String entradasUrl) {
         this.webClient = builder
-                .baseUrl("http://localhost:8088")
+                .baseUrl(entradasUrl)
                 .build();
     }
     public List<ReporteEntradaResponse> reporteEntrada() {

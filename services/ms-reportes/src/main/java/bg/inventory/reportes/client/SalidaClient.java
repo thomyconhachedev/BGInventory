@@ -13,9 +13,10 @@ public class SalidaClient {
     private String apiKey;
     private final WebClient webClient;
 
-    public SalidaClient(WebClient.Builder builder) {
+    public SalidaClient(WebClient.Builder builder,
+                        @Value("${ms.salidas.url:http://localhost:8089}") String salidasUrl) {
         this.webClient = builder
-                .baseUrl("http://localhost:8089")
+                .baseUrl(salidasUrl)
                 .build();
     }
     public List<ReporteSalidaResponse> reporteSalida() {
